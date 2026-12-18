@@ -1,0 +1,64 @@
+<?php
+
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PlanController;
+use App\Http\Controllers\VerifyEmailController;
+use App\Http\Middleware\EnsureAdmin;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/plans', [PlanController::class, 'index'])->name('plans');
+Route::post('/plans/{id}/select', [PlanController::class, 'select'])->whereNumber('id')->name('plans.select');
+
+Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
+Route::post('/checkout/register', [CheckoutController::class, 'register'])->middleware('throttle:10,1')->name('checkout.register');
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
+Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showReset'])->where('token', '[A-Za-z0-9]{64}')->name('password.reset');
+Route::post('/reset-password/{token}', [PasswordResetController::class, 'reset'])->where('token', '[A-Za-z0-9]{64}')->middleware('throttle:10,1')->name('password.update');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::post('/checkout/order', [CheckoutController::class, 'placeOrder'])->name('checkout.order');
+
+    Route::get('/orders/{orderNo}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{orderNo}/receipt', [OrderController::class, 'uploadReceipt'])->name('orders.receipt');
+    Route::get('/orders/{orderNo}/receipt/{paymentId}', [OrderController::class, 'viewReceipt'])->whereNumber('paymentId')->name('orders.receipt.view');
+    Route::post('/orders/{orderNo}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    Route::get('/account', [AccountController::class, 'index'])->name('account');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1')->name('profile.password');
+
+    Route::get('/verify-email', [VerifyEmailController::class, 'show'])->name('verify.show');
+    Route::post('/verify-email', [VerifyEmailController::class, 'submit'])->middleware('throttle:10,1')->name('verify.submit');
+    Route::post('/verify-email/resend', [VerifyEmailController::class, 'resend'])->middleware('throttle:5,1')->name('verify.resend');
+});
+
+Route::prefix('admin')->middleware(['auth', EnsureAdmin::class])->name('admin.')->group(function () {
+    Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->whereNumber('id')->name('orders.show');
+    Route::get('/payments/{id}/receipt', [AdminOrderController::class, 'receipt'])->whereNumber('id')->name('payments.receipt');
+    Route::post('/orders/{id}/confirm', [AdminOrderController::class, 'confirm'])->whereNumber('id')->name('orders.confirm');
+    Route::post('/orders/{id}/reject', [AdminOrderController::class, 'reject'])->whereNumber('id')->name('orders.reject');
+    Route::get('/users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('/users/{id}', [AdminUserController::class, 'show'])->whereNumber('id')->name('users.show');
+    Route::post('/users/{id}/block', [AdminUserController::class, 'block'])->whereNumber('id')->name('users.block');
+    Route::post('/users/{id}/make-admin', [AdminUserController::class, 'makeAdmin'])->whereNumber('id')->middleware('throttle:10,1')->name('users.makeAdmin');
+    Route::post('/users/{id}/remove-admin', [AdminUserController::class, 'removeAdmin'])->whereNumber('id')->middleware('throttle:10,1')->name('users.removeAdmin');
+    Route::post('/users/{id}/unblock', [AdminUserController::class, 'unblock'])->whereNumber('id')->name('users.unblock');
+    Route::post('/users/{id}/verify', [AdminOrderController::class, 'verifyUser'])->whereNumber('id')->name('users.verify');
+});

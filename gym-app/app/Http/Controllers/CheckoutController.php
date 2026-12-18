@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Support\EmailCodes;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+
+class CheckoutController extends Controller
+{
+    private function selectedPlan()
+    {
+        $id = session('plan_id');
+        if (!$id) {
+            return null;
+        }
+        return DB::table('plans')->where('id', $id)->where('is_active', 1)->first();
+    }
+
+    public function show()
+    {
+        $plan = $this->selectedPlan();
+        if (!$plan) {
+            return redirect()->route('plans');
+        }
+        return view('checkout', compact('plan'));
+    }
+
+    /** New customer: create the account (unverified), log in, send the email code. */
+    public function register(Request $r)
+    {
+        if (!$this->selectedPlan()) {
+            return redirect()->route('plans');
+        }
+
+        $r->merge([
+            'email' => strtolower(trim((string) $r->input('email'))),
+            'email_confirmation' => strtolower(trim((string) $r->input('email_confirmation'))),
+        ]);
+
+        $data = $r->validate([
+            'name'     => 'required|string|max:120',
+            'phone'    => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s]{8,20}$/'],
+            'email'    => 'required|email:rfc|max:190|confirmed|unique:users,email',
+            'password' => 'required|string|min:8|max:100|confirmed',
+        ], [
+            'email.unique'    => 'This email is already registered. Please log in instead.',
+            'email.confirmed' => 'The two email entries do not match.',
+            'phone.regex'     => 'Please enter a valid phone number.',
+        ]);
+
+        $id = DB::table('users')->insertGetId([
+            'name'          => trim($data['name']),
+            'email'         => $data['email'],
+            'phone'         => trim($data['phone']),
+            'password_hash' => Hash::make($data['password']),
+            'role'          => 'customer',
+            'status'        => 'unverified',
+            'created_at'    => now(),
+        ]);
+
+        $user = User::find($id);
+        Auth::login($user); // also renews the session id; the chosen plan stays in the session
+        $err = EmailCodes::send($user);
+
+        return redirect()->route('checkout')->with(
+            $err ? 'error' : 'notice',
+            $err ?? 'We sent a 6-digit code to ' . $user->email . '. You can enter it after you place your order.'
+        );
+    }
+
+    public function placeOrder(Request $r)
+    {
+        $plan = $this->selectedPlan();
+        if (!$plan) {
+            return redirect()->route('plans');
+        }
+        $user = $r->user();
+
+        // Same plan already waiting for payment? Reuse it (stops double clicks).
+        $existing = DB::table('orders')
+            ->where('user_id', $user->id)->where('plan_id', $plan->id)->where('status', 'pending')
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            })->first();
+        if ($existing) {
+            session()->forget('plan_id');
+            return redirect()->route('orders.show', $existing->order_no);
+        }
+
+        $orderNo = $this->newOrderNo();
+        DB::table('orders')->insert([
+            'order_no'   => $orderNo,
+            'user_id'    => $user->id,
+            'plan_id'    => $plan->id,
+            'amount_sen' => $plan->price_sen, // price copied at purchase time
+            'status'     => 'pending',
+            'pay_method' => 'manual',
+            'expires_at' => now()->addHours(config('gym.order_expiry_hours')),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        session()->forget('plan_id');
+        return redirect()->route('orders.show', $orderNo);
+    }
+
+    private function newOrderNo(): string
+    {
+        $chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+        do {
+            $suffix = '';
+            for ($i = 0; $i < 4; $i++) {
+                $suffix .= $chars[random_int(0, strlen($chars) - 1)];
+            }
+            $no = 'ORD' . now()->format('ymd') . $suffix;
+        } while (DB::table('orders')->where('order_no', $no)->exists());
+        return $no;
+    }
+}

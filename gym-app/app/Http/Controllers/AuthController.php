@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AuthController extends Controller
+{
+    public function showLogin()
+    {
+        return view('login');
+    }
+
+    public function login(Request $r)
+    {
+        $r->validate(['email' => 'required|email', 'password' => 'required|string']);
+        $email = strtolower(trim($r->input('email')));
+
+        if (!Auth::attempt(['email' => $email, 'password' => $r->input('password')])) {
+            return back()->withInput(['email' => $email])
+                ->withErrors(['email' => 'Email or password is wrong.']);
+        }
+
+        $user = Auth::user();
+        if ($user->status === 'blocked') {
+            Auth::logout();
+            $r->session()->invalidate();
+            $r->session()->regenerateToken();
+            return back()->withErrors(['email' => 'This account cannot log in. Please contact the gym.']);
+        }
+
+        if ($user->role === 'admin') {
+            return redirect()->route('admin.orders.index');
+        }
+        if (session('plan_id')) {
+            return redirect()->route('checkout');
+        }
+        return redirect()->route('account');
+    }
+
+    public function logout(Request $r)
+    {
+        Auth::logout();
+        $r->session()->invalidate();
+        $r->session()->regenerateToken();
+        return redirect()->route('plans');
+    }
+}
