@@ -148,6 +148,22 @@
   html { scroll-behavior:smooth; }
   .site-header { transition:background .3s, box-shadow .3s; }
   .site-header.scrolled { background:rgba(10,10,10,.94); box-shadow:0 8px 30px rgba(0,0,0,.45); }
+
+  /* ---------- loading overlay, shown while a form is being sent ---------- */
+  .loader { position:fixed; inset:0; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+    background:rgba(10,10,10,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    opacity:0; visibility:hidden; transition:opacity .25s, visibility 0s linear .25s; cursor:wait; }
+  .loader.on { opacity:1; visibility:visible; transition:opacity .25s; }
+  html:not(.js) .loader { display:none; } /* without JavaScript nothing could hide it, so never show it */
+  .loader-bars { display:flex; align-items:flex-end; gap:9px; height:46px; }
+  .loader-bars span { width:12px; height:100%; border-radius:2px; transform-origin:bottom; transform:skewX(-14deg) scaleY(.35);
+    background:linear-gradient(160deg,var(--orange-hi),var(--orange-lo)); box-shadow:0 0 22px rgba(255,90,31,.45);
+    animation:loaderPulse 1s cubic-bezier(.45,0,.55,1) infinite; }
+  .loader-bars span:nth-child(2) { animation-delay:.15s; }
+  .loader-bars span:nth-child(3) { animation-delay:.3s; }
+  .loader-text { font:600 15px/1 var(--body); letter-spacing:.16em; text-transform:uppercase; color:#d8d8d4; }
+  @keyframes loaderPulse { 0%, 100% { transform:skewX(-14deg) scaleY(.35); opacity:.55; } 50% { transform:skewX(-14deg) scaleY(1); opacity:1; } }
+  @media (prefers-reduced-motion:reduce) { .loader-bars span { animation:none; transform:skewX(-14deg); opacity:1; } }
 </style>
 @stack('styles')
 </head>
@@ -178,10 +194,40 @@
   @if($errors->any()) <div class="alert err"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div> @endif
   @yield('content')
 </main>
+<div class="loader on" id="loader" role="status" aria-live="polite" aria-hidden="false">
+  <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="loader-text">{{ __('Please wait...') }}</div>
+</div>
 <footer class="site-footer"><div class="bar">
   <span>{{ config('gym.name') }}</span>
   @if(config('gym.contact_phone'))<span>{{ config('gym.contact_phone') }}</span>@endif
 </div></footer>
+<script>
+(function () {
+  // Loading overlay: shows when a form is really being sent, and blocks clicks until the next page opens.
+  var loader = document.getElementById('loader');
+  var submitting = false;   // once a form is sent, only the next page may hide the loader
+  function pageReady() { if (!submitting) setLoading(false); }
+  function setLoading(on) {
+    if (!loader) return;
+    loader.classList.toggle('on', on);
+    loader.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  // Runs after the form's own onsubmit, so a "Cancel" in a confirm box does not show the loader.
+  document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented || e.target.target === '_blank') return;
+    submitting = true;
+    setLoading(true);
+  });
+  // The loader is visible while the page itself loads (images, fonts); hide it once everything is ready.
+  if (document.readyState === 'complete') pageReady();
+  else window.addEventListener('load', pageReady);
+  // Safety net: never leave the page covered if something is very slow to load.
+  setTimeout(pageReady, 8000);
+  // Coming back with the browser Back button must not leave the page covered.
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { submitting = false; setLoading(false); } });
+})();
+</script>
 <script>
 (function () {
   var hdr = document.querySelector('.site-header');
