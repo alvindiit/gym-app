@@ -47,9 +47,9 @@ class CheckoutController extends Controller
             'email'    => 'required|email:rfc|max:190|confirmed|unique:users,email',
             'password' => 'required|string|min:6|max:100|confirmed',
         ], [
-            'email.unique'    => 'This email is already registered. Please log in instead.',
-            'email.confirmed' => 'The two email entries do not match.',
-            'phone.regex'     => 'Please enter a valid phone number.',
+            'email.unique'    => __('This email is already registered. Please log in instead.'),
+            'email.confirmed' => __('The two email entries do not match.'),
+            'phone.regex'     => __('Please enter a valid phone number.'),
         ]);
 
         $id = DB::table('users')->insertGetId([

@@ -62,13 +62,13 @@ class AdminOrderController extends Controller
             abort_if(!$order, 404);
 
             if ($order->status !== 'awaiting_verification') {
-                $msg = 'This order is not waiting for confirmation (status: ' . $order->status . ').';
+                $msg = __('This order is not waiting for confirmation (status: :status).', ['status' => __(ucfirst(str_replace('_', ' ', $order->status)))]);
                 return;
             }
             $payment = DB::table('payments')->where('order_id', $id)->where('status', 'submitted')
                 ->orderByDesc('id')->first();
             if (!$payment) {
-                $msg = 'No submitted receipt found for this order.';
+                $msg = __('No submitted receipt found for this order.');
                 return;
             }
 
@@ -100,7 +100,7 @@ class AdminOrderController extends Controller
         if ($msg) {
             return back()->with('error', $msg);
         }
-        return redirect()->route('admin.orders.index')->with('notice', 'Order confirmed and plan activated.');
+        return redirect()->route('admin.orders.index')->with('notice', __('Order confirmed and plan activated.'));
     }
 
     /** Reject = the receipt is not accepted. The customer can upload a new one. */
@@ -115,7 +115,7 @@ class AdminOrderController extends Controller
             abort_if(!$order, 404);
 
             if ($order->status !== 'awaiting_verification') {
-                $msg = 'This order is not waiting for confirmation (status: ' . $order->status . ').';
+                $msg = __('This order is not waiting for confirmation (status: :status).', ['status' => __(ucfirst(str_replace('_', ' ', $order->status)))]);
                 return;
             }
             $now = now();
@@ -138,7 +138,7 @@ class AdminOrderController extends Controller
         if ($msg) {
             return back()->with('error', $msg);
         }
-        return redirect()->route('admin.orders.index')->with('notice', 'Receipt rejected. The customer can upload a new one.');
+        return redirect()->route('admin.orders.index')->with('notice', __('Receipt rejected. The customer can upload a new one.'));
     }
 
     /** For customers whose email code never arrives. */
@@ -157,6 +157,6 @@ class AdminOrderController extends Controller
             'actor_id' => $admin->id, 'action' => 'user_verified_manually', 'order_id' => null,
             'note' => 'User id ' . $userId, 'created_at' => now(),
         ]);
-        return back()->with('notice', 'Customer marked as verified.');
+        return back()->with('notice', __('Customer marked as verified.'));
     }
 }

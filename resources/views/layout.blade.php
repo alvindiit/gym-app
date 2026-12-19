@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,8 +15,8 @@
     --text:#f4f4f2; --muted:#a3a3a0;
     --orange:#ff5a1f; --orange-hi:#ff7a3d; --orange-lo:#c8400f;
     --ok:#4ade80; --bad:#f87171; --warn:#ffb020;
-    --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
-    --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --display:"Barlow Condensed","Arial Narrow","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
   }
   * { box-sizing:border-box; }
   html { background:var(--black); }
@@ -41,6 +41,8 @@
   .nav a:hover, .nav button:hover { color:#fff; }
   .nav a.cta { background:linear-gradient(135deg,var(--orange-hi),var(--orange)); color:#0a0a0a; font-weight:600; padding:10px 20px; border-radius:999px; }
   .nav a.cta:hover { color:#0a0a0a; filter:brightness(1.08); }
+  .nav .lang { display:flex; gap:6px; align-items:center; font-size:14px; }
+  .nav .lang a.on { color:#fff; font-weight:600; }
 
   main { flex:1; width:100%; max-width:1100px; margin:0 auto; padding:34px 20px 72px; }
   .site-footer { border-top:1px solid rgba(255,255,255,.07); color:var(--muted); font-size:15px; }
@@ -153,15 +155,21 @@
 <header class="site-header"><div class="bar">
   <a class="brand" href="{{ route('home') }}">{{ config('gym.name') }}</a>
   <nav class="nav">
-    <a href="{{ route('home') }}">Home</a>
-    <a href="{{ route('plans') }}">Plans</a>
+    <a href="{{ route('home') }}">{{ __('Home') }}</a>
+    <a href="{{ route('plans') }}">{{ __('Plans') }}</a>
     @auth
-      @if(auth()->user()->role === 'admin') <a href="{{ route('admin.orders.index') }}">Admin</a> @endif
-      <a href="{{ route('account') }}">My account</a>
-      <form class="inline" method="post" action="{{ route('logout') }}">@csrf <button type="submit">Log out</button></form>
+      @if(auth()->user()->role === 'admin') <a href="{{ route('admin.orders.index') }}">{{ __('Admin') }}</a> @endif
+      <a href="{{ route('account') }}">{{ __('My account') }}</a>
+      <form class="inline" method="post" action="{{ route('logout') }}">@csrf <button type="submit">{{ __('Log out') }}</button></form>
     @else
-      <a class="cta" href="{{ route('login') }}">Log in</a>
+      <a class="cta" href="{{ route('login') }}">{{ __('Log in') }}</a>
     @endauth
+    <span class="lang">
+      @foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)
+        @if(!$loop->first)<span class="muted">/</span>@endif
+        <a href="{{ route('lang.switch', $code) }}" class="{{ app()->getLocale() === $code ? 'on' : '' }}" hreflang="{{ str_replace('_', '-', $code) }}">{{ $label }}</a>
+      @endforeach
+    </span>
   </nav>
 </div></header>
 <main>

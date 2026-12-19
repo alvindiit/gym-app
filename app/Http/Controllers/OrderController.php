@@ -64,7 +64,7 @@ class OrderController extends Controller
 
             $expired = $order->expires_at && Carbon::parse($order->expires_at)->isPast();
             if (!in_array($order->status, ['pending', 'rejected'], true) || $expired) {
-                $error = 'This order can no longer accept a receipt. Please contact the gym: ' . config('gym.contact_phone');
+                $error = __('This order can no longer accept a receipt. Please contact the gym: :phone', ['phone' => config('gym.contact_phone')]);
                 return;
             }
 
@@ -88,7 +88,7 @@ class OrderController extends Controller
         }
         Notifier::receiptSubmitted($orderNo);   // WhatsApp alert for the boss (never blocks the customer)
         return redirect()->route('orders.show', $orderNo)
-            ->with('notice', 'Receipt received. The gym will check your payment and confirm your plan.');
+            ->with('notice', __('Receipt received. The gym will check your payment and confirm your plan.'));
     }
 
     /** Customer cancels an order that is still waiting for payment. The record is kept (status = cancelled). */
@@ -104,7 +104,7 @@ class OrderController extends Controller
             abort_if(!$order, 404);
 
             if (!in_array($order->status, ['pending', 'rejected', 'awaiting_verification'], true)) {
-                $msg = 'This order cannot be cancelled now (status: ' . $order->status . '). Please contact the gym: ' . config('gym.contact_phone');
+                $msg = __('This order cannot be cancelled now (status: :status). Please contact the gym: :phone', ['status' => __(ucfirst(str_replace('_', ' ', $order->status))), 'phone' => config('gym.contact_phone')]);
                 return;
             }
 
@@ -119,6 +119,6 @@ class OrderController extends Controller
         if ($msg) {
             return back()->with('error', $msg);
         }
-        return redirect()->route('account')->with('notice', 'Order ' . $orderNo . ' was cancelled.');
+        return redirect()->route('account')->with('notice', __('Order :no was cancelled.', ['no' => $orderNo]));
     }
 }

@@ -104,7 +104,7 @@ class AdminUserController extends Controller
     {
         $me = $r->user();
         if (!Hash::check((string) $r->input('password'), $me->password_hash)) {
-            return back()->with('error', 'Your password was wrong, so nothing was changed.');
+            return back()->with('error', __('Your password was wrong, so nothing was changed.'));
         }
 
         $user = DB::table('users')->where('id', $id)->first();
@@ -112,20 +112,20 @@ class AdminUserController extends Controller
 
         if ($makeAdmin) {
             if ($user->role === 'admin') {
-                return back()->with('error', 'This person is already an admin.');
+                return back()->with('error', __('This person is already an admin.'));
             }
             if (!$user->email_verified_at || $user->status !== 'active') {
-                return back()->with('error', 'Only customers with a verified email (and not blocked) can become admin.');
+                return back()->with('error', __('Only customers with a verified email (and not blocked) can become admin.'));
             }
         } else {
             if ($user->role !== 'admin') {
-                return back()->with('error', 'This person is not an admin.');
+                return back()->with('error', __('This person is not an admin.'));
             }
             if (in_array(strtolower($user->email), config('admin.protected_emails'), true)) {
-                return back()->with('error', 'This is the owner admin account. It cannot be removed.');
+                return back()->with('error', __('This is the owner admin account. It cannot be removed.'));
             }
             if ($user->id === $me->id) {
-                return back()->with('error', 'You cannot remove your own admin access. Ask another admin to do it.');
+                return back()->with('error', __('You cannot remove your own admin access. Ask another admin to do it.'));
             }
         }
 
@@ -134,7 +134,7 @@ class AdminUserController extends Controller
             'actor_id' => $me->id, 'action' => $makeAdmin ? 'admin_granted' : 'admin_removed',
             'order_id' => null, 'note' => 'User id ' . $id . ' (' . $user->email . ')', 'created_at' => now(),
         ]);
-        return back()->with('notice', $makeAdmin ? $user->name . ' is now an admin.' : $user->name . ' is no longer an admin.');
+        return back()->with('notice', $makeAdmin ? __(':name is now an admin.', ['name' => $user->name]) : __(':name is no longer an admin.', ['name' => $user->name]));
     }
 
     private function setStatus(Request $r, int $id, bool $block)
@@ -142,7 +142,7 @@ class AdminUserController extends Controller
         $user = DB::table('users')->where('id', $id)->first();
         abort_if(!$user, 404);
         if ($user->role !== 'customer') {
-            return back()->with('error', 'Admin accounts cannot be blocked. Remove admin access first.');
+            return back()->with('error', __('Admin accounts cannot be blocked. Remove admin access first.'));
         }
 
         $new = $block ? 'blocked' : ($user->email_verified_at ? 'active' : 'unverified');
@@ -151,7 +151,7 @@ class AdminUserController extends Controller
             'actor_id' => $r->user()->id, 'action' => $block ? 'user_blocked' : 'user_unblocked',
             'order_id' => null, 'note' => 'User id ' . $id, 'created_at' => now(),
         ]);
-        return back()->with('notice', $block ? 'Customer blocked. They cannot log in.' : 'Customer unblocked.');
+        return back()->with('notice', $block ? __('Customer blocked. They cannot log in.') : __('Customer unblocked.'));
     }
 
     private function hasPlanSql(): string

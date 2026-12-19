@@ -41,8 +41,7 @@ class PasswordResetController extends Controller
         $email = strtolower(trim($r->input('email')));
 
         // Same answer whether or not the email exists, so nobody can test which emails are registered.
-        $generic = 'If that email is registered, we have sent a link to reset the password. Please check your inbox (and spam folder). The link works for '
-                 . self::TTL_MINUTES . ' minutes.';
+        $generic = __('If that email is registered, we have sent a link to reset the password. Please check your inbox (and spam folder). The link works for :minutes minutes.', ['minutes' => self::TTL_MINUTES]);
 
         $user = DB::table('users')->where('email', $email)->first();
         if (!$user || $user->status === 'blocked') {
@@ -72,15 +71,15 @@ class PasswordResetController extends Controller
         });
 
         $url  = route('password.reset', $token);
-        $text = "Hi " . $user->name . ",\n\n"
-              . "Someone asked to reset the password for your " . config('gym.name') . " account.\n"
-              . "Open this link to choose a new password (valid for " . self::TTL_MINUTES . " minutes):\n\n"
+        $text = __('Hi :name,', ['name' => $user->name]) . "\n\n"
+              . __('Someone asked to reset the password for your :gym account.', ['gym' => config('gym.name')]) . "\n"
+              . __('Open this link to choose a new password (valid for :minutes minutes):', ['minutes' => self::TTL_MINUTES]) . "\n\n"
               . $url . "\n\n"
-              . "If this was not you, just ignore this email. Your password stays the same.";
+              . __('If this was not you, just ignore this email. Your password stays the same.');
 
         try {
             Mail::raw($text, function ($m) use ($user) {
-                $m->to($user->email)->subject('Reset your password');
+                $m->to($user->email)->subject(__('Reset your password'));
             });
         } catch (\Throwable $e) {
             report($e);
@@ -133,8 +132,8 @@ class PasswordResetController extends Controller
 
         if (!$ok) {
             return redirect()->route('password.request')
-                ->withErrors(['email' => 'This link has expired or was already used. Please request a new one.']);
+                ->withErrors(['email' => __('This link has expired or was already used. Please request a new one.')]);
         }
-        return redirect()->route('login')->with('notice', 'Your password was changed. Please log in with the new password.');
+        return redirect()->route('login')->with('notice', __('Your password was changed. Please log in with the new password.'));
     }
 }

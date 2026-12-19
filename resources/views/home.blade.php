@@ -1,5 +1,5 @@
 @extends('layout')
-@section('title', config('gym.name') . ' - Book your gym plan online')
+@section('title', config('gym.name') . ' - ' . __('Book your gym plan online'))
 
 @push('styles')
 <style>
@@ -105,15 +105,15 @@
 <section class="home-hero">
   @if($hasHero)<div class="hero-img" style="background-image:url('{{ asset('hero.jpg') }}')"></div>@endif
   <div class="hero-text">
-    <h1>Push your <em>limits</em> with us</h1>
-    <p>From beginner to advanced, pick a plan online, pay by bank transfer or DuitNow QR, and start training as soon as it is confirmed.</p>
+    <h1>{!! __('Push your <em>limits</em> with us') !!}</h1>
+    <p>{{ __('From beginner to advanced, pick a plan online, pay by bank transfer or DuitNow QR, and start training as soon as it is confirmed.') }}</p>
     <div class="btns">
-      <a class="btn big" href="{{ route('plans') }}">View plans</a>
-      <a class="btn big light" href="#how">How it works</a>
+      <a class="btn big" href="{{ route('plans') }}">{{ __('View plans') }}</a>
+      <a class="btn big light" href="#how">{{ __('How it works') }}</a>
     </div>
   </div>
   <div class="chips">
-    @foreach(['Personal training','Strength','Group classes','Cardio','Functional workouts'] as $c)<span class="chip">{{ $c }}</span>@endforeach
+    @foreach(['Personal training','Strength','Group classes','Cardio','Functional workouts'] as $c)<span class="chip">{{ __($c) }}</span>@endforeach
   </div>
 </section>
 
@@ -121,12 +121,12 @@
 <section class="sec" id="about">
   <div class="about">
     <div class="reveal from-left">
-      <p class="eyebrow">About us</p>
-      <h2>Your fitness journey <em>starts here</em></h2>
-      <p class="lead">At {{ config('gym.name') }} we help you unlock your full potential. Good equipment, caring trainers and a friendly community, all in one place. Replace this paragraph with your own story.</p>
+      <p class="eyebrow">{{ __('About us') }}</p>
+      <h2>{!! __('Your fitness journey <em>starts here</em>') !!}</h2>
+      <p class="lead">{{ __('At :name we help you unlock your full potential. Good equipment, caring trainers and a friendly community, all in one place. Replace this paragraph with your own story.', ['name' => config('gym.name')]) }}</p>
       <div class="stats">
         @foreach($stats as $st)
-          <div class="stat"><b><span data-count="{{ $st['n'] }}" data-suffix="{{ $st['s'] }}">{{ $st['n'] }}{{ $st['s'] }}</span></b><span>{{ $st['label'] }}</span></div>
+          <div class="stat"><b><span data-count="{{ $st['n'] }}" data-suffix="{{ $st['s'] }}">{{ $st['n'] }}{{ $st['s'] }}</span></b><span>{{ __($st['label']) }}</span></div>
         @endforeach
       </div>
     </div>
@@ -139,9 +139,9 @@
 {{-- ===== SERVICES ===== --}}
 <section class="sec" id="services">
   <div class="reveal">
-    <p class="eyebrow">Our services</p>
-    <h2>Training <em>tailored</em> for you</h2>
-    <p class="lead">Whatever your goal, there is a session that fits. Edit these cards to match what you really offer.</p>
+    <p class="eyebrow">{{ __('Our services') }}</p>
+    <h2>{!! __('Training <em>tailored</em> for you') !!}</h2>
+    <p class="lead">{{ __('Whatever your goal, there is a session that fits. Edit these cards to match what you really offer.') }}</p>
   </div>
   <div class="services">
     @foreach([
@@ -154,8 +154,8 @@
     ] as $i => $svc)
       <div class="svc reveal" style="--d:{{ ($i % 3) * 0.1 }}s">
         <span class="no">{{ sprintf('%02d', $i + 1) }}</span>
-        <h3>{{ $svc[0] }}</h3>
-        <p>{{ $svc[1] }}</p>
+        <h3>{{ __($svc[0]) }}</h3>
+        <p>{{ __($svc[1]) }}</p>
       </div>
     @endforeach
   </div>
@@ -164,8 +164,8 @@
 {{-- ===== WHY CHOOSE US ===== --}}
 <section class="sec" id="why">
   <div class="reveal">
-    <p class="eyebrow">Why choose us</p>
-    <h2>Why train <em>with us</em>?</h2>
+    <p class="eyebrow">{{ __('Why choose us') }}</p>
+    <h2>{!! __('Why train <em>with us</em>?') !!}</h2>
   </div>
   <div class="why">
     @foreach([
@@ -176,7 +176,7 @@
     ] as $i => $w)
       <div class="why-item reveal {{ $i % 2 ? 'from-right' : 'from-left' }}">
         <span class="dot"></span>
-        <div><h3>{{ $w[0] }}</h3><p>{{ $w[1] }}</p></div>
+        <div><h3>{{ __($w[0]) }}</h3><p>{{ __($w[1]) }}</p></div>
       </div>
     @endforeach
   </div>
@@ -185,21 +185,21 @@
 {{-- ===== HOW IT WORKS ===== --}}
 <section class="sec" id="how">
   <div class="reveal">
-    <p class="eyebrow">How it works</p>
-    <h2>Book in <em>3 easy steps</em></h2>
+    <p class="eyebrow">{{ __('How it works') }}</p>
+    <h2>{!! __('Book in <em>3 easy steps</em>') !!}</h2>
   </div>
   <div class="steps">
-    <div class="step reveal" style="--d:0s"><h3>Pick a plan</h3><p>Choose the pass that suits you and create your account in a minute.</p></div>
-    <div class="step reveal" style="--d:.12s"><h3>Pay and upload</h3><p>Transfer by bank or scan the DuitNow QR, then upload your receipt.</p></div>
-    <div class="step reveal" style="--d:.24s"><h3>Start training</h3><p>Once the gym confirms your payment, your sessions are ready in My account.</p></div>
+    <div class="step reveal" style="--d:0s"><h3>{{ __('Pick a plan') }}</h3><p>{{ __('Choose the pass that suits you and create your account in a minute.') }}</p></div>
+    <div class="step reveal" style="--d:.12s"><h3>{{ __('Pay and upload') }}</h3><p>{{ __('Transfer by bank or scan the DuitNow QR, then upload your receipt.') }}</p></div>
+    <div class="step reveal" style="--d:.24s"><h3>{{ __('Start training') }}</h3><p>{{ __('Once the gym confirms your payment, your sessions are ready in My account.') }}</p></div>
   </div>
 </section>
 
 {{-- ===== PLANS ===== --}}
 <section class="sec" id="plans">
   <div class="reveal">
-    <p class="eyebrow">Plans</p>
-    <h2>Flexible plans <em>for every goal</em></h2>
+    <p class="eyebrow">{{ __('Plans') }}</p>
+    <h2>{!! __('Flexible plans <em>for every goal</em>') !!}</h2>
   </div>
   <div class="grid">
     @forelse($plans->take(3) as $plan)
@@ -209,41 +209,41 @@
         <div class="price"><small>RM</small>{{ fmod($rm, 1) == 0 ? number_format($rm, 0) : number_format($rm, 2) }}</div>
         @if($plan->description)<div class="muted">{{ $plan->description }}</div>@endif
         <ul class="feat">
-          <li>{{ $plan->sessions }} {{ $plan->sessions == 1 ? 'session' : 'sessions' }}</li>
-          <li>{{ $plan->valid_days ? 'Valid for ' . $plan->valid_days . ' days' : 'No expiry' }}</li>
-          @if($plan->max_share > 0)<li>Share with {{ $plan->max_share }} {{ $plan->max_share == 1 ? 'friend' : 'friends' }}</li>@endif
+          <li>{{ trans_choice(':count session|:count sessions', $plan->sessions) }}</li>
+          <li>{{ $plan->valid_days ? __('Valid for :days days', ['days' => $plan->valid_days]) : __('No expiry') }}</li>
+          @if($plan->max_share > 0)<li>{{ trans_choice('Share with :count friend|Share with :count friends', $plan->max_share) }}</li>@endif
         </ul>
         <form method="post" action="{{ route('plans.select', $plan->id) }}">@csrf
-          <button class="btn" type="submit">Select this plan</button></form>
+          <button class="btn" type="submit">{{ __('Select this plan') }}</button></form>
       </div>
     @empty
-      <p class="muted">No plans are available yet.</p>
+      <p class="muted">{{ __('No plans are available yet.') }}</p>
     @endforelse
   </div>
   @if($plans->count() > 3)
-    <div class="center reveal"><a class="btn light" href="{{ route('plans') }}">See all plans</a></div>
+    <div class="center reveal"><a class="btn light" href="{{ route('plans') }}">{{ __('See all plans') }}</a></div>
   @endif
 </section>
 
 {{-- ===== FAQ ===== --}}
 <section class="sec" id="faq">
   <div class="reveal">
-    <p class="eyebrow">FAQ</p>
-    <h2>Questions? <em>Answered</em></h2>
+    <p class="eyebrow">{{ __('FAQ') }}</p>
+    <h2>{!! __('Questions? <em>Answered</em>') !!}</h2>
   </div>
   <div class="faq">
-    <details class="reveal"><summary>How do I pay?</summary><p>By bank transfer or DuitNow QR. After you place an order, you will see the payment details. Transfer, then upload your receipt on the order page.</p></details>
-    <details class="reveal"><summary>When does my plan start?</summary><p>As soon as the gym checks your receipt and confirms the payment. You will see your sessions in My account.</p></details>
-    <details class="reveal"><summary>How long do I have to pay after ordering?</summary><p>Orders wait for payment for {{ config('gym.order_expiry_hours') }} hours. After that the order expires and you can simply choose the plan again.</p></details>
-    <details class="reveal"><summary>My receipt was rejected. What now?</summary><p>Open the order from My account, read the reason, and upload a new receipt. You can also cancel the order.</p></details>
-    <details class="reveal"><summary>Can I cancel an order?</summary><p>Yes. You can cancel any order that is waiting for payment or waiting for the gym to verify it. Paid orders cannot be cancelled online, please contact the gym{{ config('gym.contact_phone') ? ' on ' . config('gym.contact_phone') : '' }}.</p></details>
+    <details class="reveal"><summary>{{ __('How do I pay?') }}</summary><p>{{ __('By bank transfer or DuitNow QR. After you place an order, you will see the payment details. Transfer, then upload your receipt on the order page.') }}</p></details>
+    <details class="reveal"><summary>{{ __('When does my plan start?') }}</summary><p>{{ __('As soon as the gym checks your receipt and confirms the payment. You will see your sessions in My account.') }}</p></details>
+    <details class="reveal"><summary>{{ __('How long do I have to pay after ordering?') }}</summary><p>{{ __('Orders wait for payment for :hours hours. After that the order expires and you can simply choose the plan again.', ['hours' => config('gym.order_expiry_hours')]) }}</p></details>
+    <details class="reveal"><summary>{{ __('My receipt was rejected. What now?') }}</summary><p>{{ __('Open the order from My account, read the reason, and upload a new receipt. You can also cancel the order.') }}</p></details>
+    <details class="reveal"><summary>{{ __('Can I cancel an order?') }}</summary><p>{{ config('gym.contact_phone') ? __('Yes. You can cancel any order that is waiting for payment or waiting for the gym to verify it. Paid orders cannot be cancelled online, please contact the gym on :phone.', ['phone' => config('gym.contact_phone')]) : __('Yes. You can cancel any order that is waiting for payment or waiting for the gym to verify it. Paid orders cannot be cancelled online, please contact the gym.') }}</p></details>
   </div>
 </section>
 
 {{-- ===== CLOSING BANNER ===== --}}
 <section class="sec cta-band reveal zoom">
-  <h2>Ready to <em>grow?</em></h2>
-  <p>Take the first step toward a stronger, healthier you. Pick a plan and we will see you at the gym.</p>
-  <a class="btn big" href="{{ route('plans') }}">Choose my plan</a>
+  <h2>{!! __('Ready to <em>grow?</em>') !!}</h2>
+  <p>{{ __('Take the first step toward a stronger, healthier you. Pick a plan and we will see you at the gym.') }}</p>
+  <a class="btn big" href="{{ route('plans') }}">{{ __('Choose my plan') }}</a>
 </section>
 @endsection

@@ -26,7 +26,7 @@ class VerifyEmailController extends Controller
         if ($err) {
             return back()->withErrors(['code' => $err]);
         }
-        return redirect()->route('account')->with('notice', 'Email verified. Thank you!');
+        return redirect()->route('account')->with('notice', __('Email verified. Thank you!'));
     }
 
     public function resend(Request $r)

@@ -19,7 +19,7 @@ class AuthController extends Controller
 
         if (!Auth::attempt(['email' => $email, 'password' => $r->input('password')])) {
             return back()->withInput(['email' => $email])
-                ->withErrors(['email' => 'Email or password is wrong.']);
+                ->withErrors(['email' => __('Email or password is wrong.')]);
         }
 
         $user = Auth::user();
@@ -27,7 +27,7 @@ class AuthController extends Controller
             Auth::logout();
             $r->session()->invalidate();
             $r->session()->regenerateToken();
-            return back()->withErrors(['email' => 'This account cannot log in. Please contact the gym.']);
+            return back()->withErrors(['email' => __('This account cannot log in. Please contact the gym.')]);
         }
 
         if ($user->role === 'admin') {

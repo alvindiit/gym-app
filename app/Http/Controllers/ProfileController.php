@@ -20,7 +20,7 @@ class ProfileController extends Controller
             'name'  => 'required|string|max:120',
             'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s]{8,20}$/'],
         ], [
-            'phone.regex' => 'Please enter a valid phone number.',
+            'phone.regex' => __('Please enter a valid phone number.'),
         ]);
 
         DB::table('users')->where('id', $r->user()->id)->update([
@@ -28,7 +28,7 @@ class ProfileController extends Controller
             'phone' => trim($data['phone']),
         ]);
 
-        return redirect()->route('profile.show')->with('notice', 'Your details were saved.');
+        return redirect()->route('profile.show')->with('notice', __('Your details were saved.'));
     }
 
     public function password(Request $r)
@@ -38,16 +38,16 @@ class ProfileController extends Controller
             'current_password' => 'required|string',
             'password'         => 'required|string|min:6|max:100|confirmed|different:current_password',
         ], [
-            'password.different' => 'The new password must be different from the current one.',
+            'password.different' => __('The new password must be different from the current one.'),
         ]);
 
         if (!Hash::check($data['current_password'], $user->password_hash)) {
-            return back()->withErrors(['current_password' => 'Your current password is wrong.']);
+            return back()->withErrors(['current_password' => __('Your current password is wrong.')]);
         }
 
         DB::table('users')->where('id', $user->id)->update(['password_hash' => Hash::make($data['password'])]);
         $r->session()->regenerate();
 
-        return redirect()->route('profile.show')->with('notice', 'Your password was changed.');
+        return redirect()->route('profile.show')->with('notice', __('Your password was changed.'));
     }
 }

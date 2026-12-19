@@ -12,9 +12,17 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PlanController;
 use App\Http\Controllers\VerifyEmailController;
 use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\SetLocale;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::get('/lang/{locale}', function (Request $r, string $locale) {
+    $r->session()->put('locale', $locale);
+
+    return back();
+})->whereIn('locale', array_keys(SetLocale::LOCALES))->name('lang.switch');
 
 Route::get('/plans', [PlanController::class, 'index'])->name('plans');
 Route::post('/plans/{id}/select', [PlanController::class, 'select'])->whereNumber('id')->name('plans.select');
