@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminOrderController;
+use App\Http\Controllers\Admin\AdminPlanController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
@@ -69,4 +70,9 @@ Route::prefix('admin')->middleware(['auth', EnsureAdmin::class])->name('admin.')
     Route::post('/users/{id}/remove-admin', [AdminUserController::class, 'removeAdmin'])->whereNumber('id')->middleware('throttle:10,1')->name('users.removeAdmin');
     Route::post('/users/{id}/unblock', [AdminUserController::class, 'unblock'])->whereNumber('id')->name('users.unblock');
     Route::post('/users/{id}/verify', [AdminOrderController::class, 'verifyUser'])->whereNumber('id')->name('users.verify');
+    Route::get('/plans', [AdminPlanController::class, 'index'])->name('plans.index');
+    Route::get('/plans/new', [AdminPlanController::class, 'create'])->name('plans.create');
+    Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
+    Route::get('/plans/{id}/edit', [AdminPlanController::class, 'edit'])->whereNumber('id')->name('plans.edit');
+    Route::post('/plans/{id}', [AdminPlanController::class, 'update'])->whereNumber('id')->name('plans.update');
 });

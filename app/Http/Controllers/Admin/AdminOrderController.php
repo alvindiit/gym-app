@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\OrderTerms;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -34,8 +35,8 @@ class AdminOrderController extends Controller
             ->join('users as u', 'u.id', '=', 'o.user_id')
             ->join('plans as p', 'p.id', '=', 'o.plan_id')
             ->where('o.id', $id)
-            ->select('o.*', 'u.id as uid', 'u.name as user_name', 'u.phone', 'u.email', 'u.email_verified_at',
-                     'p.name as plan_name', 'p.sessions', 'p.valid_days')
+            ->select(array_merge(['o.*', 'u.id as uid', 'u.name as user_name', 'u.phone', 'u.email', 'u.email_verified_at',
+                     'p.name as plan_name'], OrderTerms::selectColumns()))
             ->first();
         abort_if(!$order, 404);
 
@@ -73,6 +74,8 @@ class AdminOrderController extends Controller
             }
 
             $plan = DB::table('plans')->where('id', $order->plan_id)->first();
+            // what the customer bought: the order's own copy, not the plan as it may have been edited since
+            $terms = OrderTerms::of($order, $plan);
             $now = now();
 
             DB::table('payments')->where('id', $payment->id)->update([
@@ -85,10 +88,10 @@ class AdminOrderController extends Controller
                 'user_id'        => $order->user_id,
                 'order_id'       => $id,
                 'plan_id'        => $plan->id,
-                'sessions_total' => $plan->sessions,
+                'sessions_total' => $terms['sessions'],
                 'sessions_used'  => 0,
                 'starts_at'      => $now,
-                'expires_at'     => $plan->valid_days ? $now->copy()->addDays($plan->valid_days) : null,
+                'expires_at'     => $terms['valid_days'] ? $now->copy()->addDays($terms['valid_days']) : null,
             ]);
 
             DB::table('audit_log')->insert([

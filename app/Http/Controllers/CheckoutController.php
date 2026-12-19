@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Support\EmailCodes;
+use App\Support\OrderTerms;
+use App\Support\PlanSale;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +19,7 @@ class CheckoutController extends Controller
         if (!$id) {
             return null;
         }
-        return DB::table('plans')->where('id', $id)->where('is_active', 1)->first();
+        return PlanSale::onSale(DB::table('plans'))->where('id', $id)->first();
     }
 
     public function show()
@@ -92,7 +94,7 @@ class CheckoutController extends Controller
         }
 
         $orderNo = $this->newOrderNo();
-        DB::table('orders')->insert([
+        DB::table('orders')->insert(OrderTerms::copyFrom($plan) + [
             'order_no'   => $orderNo,
             'user_id'    => $user->id,
             'plan_id'    => $plan->id,

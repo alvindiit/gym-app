@@ -1,8 +1,7 @@
-@extends('layout')
+@extends('admin.layout')
 @section('title', __('Admin') . ' - ' . __('Orders'))
-@section('content')
+@section('admin')
 <h1>{{ __('Orders') }}</h1>
-@include('admin._nav')
 @php
   $tabs = ['awaiting_verification' => 'To confirm', 'pending' => 'Waiting for payment', 'rejected' => 'Rejected', 'paid' => 'Paid', 'expired' => 'Expired', 'cancelled' => 'Cancelled'];
 @endphp

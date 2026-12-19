@@ -15,7 +15,7 @@ class OrderController extends Controller
         $order = DB::table('orders as o')
             ->join('plans as p', 'p.id', '=', 'o.plan_id')
             ->where('o.order_no', $orderNo)->where('o.user_id', $r->user()->id)
-            ->select('o.*', 'p.name as plan_name', 'p.sessions', 'p.valid_days')
+            ->select(array_merge(['o.*', 'p.name as plan_name'], \App\Support\OrderTerms::selectColumns()))
             ->first();
         abort_if(!$order, 404);
 

@@ -1,6 +1,6 @@
-@extends('layout')
+@extends('admin.layout')
 @section('title', __('Admin') . ' - ' . $order->order_no)
-@section('content')
+@section('admin')
 <p><a href="{{ route('admin.orders.index') }}">&larr; {{ __('All orders') }}</a></p>
 <h1>{{ __('Order :no', ['no' => $order->order_no]) }}</h1>
 <p><span class="badge {{ $order->status }}">{{ __(ucfirst(str_replace('_', ' ', $order->status))) }}</span></p>

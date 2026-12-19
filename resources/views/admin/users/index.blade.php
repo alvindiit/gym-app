@@ -1,8 +1,7 @@
-@extends('layout')
+@extends('admin.layout')
 @section('title', __('Admin') . ' - ' . __('Customers'))
-@section('content')
+@section('admin')
 <h1>{{ __('Customers') }}</h1>
-@include('admin._nav')
 @php
   $tabs = ['all' => 'All', 'with_plan' => 'With active plan', 'unverified' => 'Unverified', 'blocked' => 'Blocked', 'admin' => 'Admins'];
   $badge = ['active' => ['paid', 'Active'], 'unverified' => ['awaiting_verification', 'Unverified'], 'blocked' => ['cancelled', 'Blocked']];

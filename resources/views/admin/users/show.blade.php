@@ -1,11 +1,10 @@
-@extends('layout')
+@extends('admin.layout')
 @section('title', __('Admin') . ' - ' . $user->name)
-@section('content')
+@section('admin')
 @php
   $badge = ['active' => ['paid', 'Active'], 'unverified' => ['awaiting_verification', 'Unverified'], 'blocked' => ['cancelled', 'Blocked']];
 @endphp
 <h1>{{ $user->name }}@if($user->role === 'admin') <span class="badge paid" style="vertical-align:middle">{{ __('Admin') }}</span>@endif</h1>
-@include('admin._nav')
 <p><a href="{{ route('admin.users.index') }}">&larr; {{ __('All customers') }}</a></p>
 
 <div class="card" style="margin:12px 0;max-width:560px">

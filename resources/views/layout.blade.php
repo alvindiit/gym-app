@@ -5,6 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', config('gym.name'))</title>
 <meta name="theme-color" content="#0a0a0a">
+@php $shareDescription = __('Book your gym plan online. Pay by bank transfer or DuitNow QR and start training as soon as it is confirmed.'); @endphp
+<meta name="description" content="{{ $shareDescription }}">
+{{-- Icons: browser tab, phone home screen --}}
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+<link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+{{-- Link preview when the page is shared in WhatsApp, Telegram, Facebook, etc. --}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ config('gym.name') }}">
+<meta property="og:title" content="@yield('title', config('gym.name'))">
+<meta property="og:description" content="{{ $shareDescription }}">
+<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:image" content="{{ asset('og-image.jpg') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ config('gym.name') }}">
+<meta property="og:locale" content="{{ app()->getLocale() === 'zh_CN' ? 'zh_CN' : 'en_US' }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ asset('og-image.jpg') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -84,9 +103,30 @@
   .btn.bad:hover { color:#fff; }
 
   label { display:block; font-weight:600; margin:16px 0 6px; }
-  input[type=text], input[type=email], input[type=password], input[type=tel], input[type=file], textarea { width:100%; padding:12px 14px; border:1px solid #333; border-radius:10px; font:inherit; color:var(--text); background:#0e0e0e; }
+  input[type=text], input[type=email], input[type=password], input[type=tel], input[type=file], input[type=number], input[type=date], textarea { width:100%; padding:12px 14px; border:1px solid #333; border-radius:10px; font:inherit; color:var(--text); background:#0e0e0e; }
   input[type=file]::file-selector-button { margin-right:12px; padding:8px 14px; border:1px solid #3b3b3b; border-radius:999px; background:#1b1b1b; color:var(--text); font:inherit; cursor:pointer; }
   input::placeholder, textarea::placeholder { color:#6f6f6c; }
+  input[type=date] { color-scheme:dark; }
+  label.check { display:flex; align-items:center; gap:10px; font-weight:500; cursor:pointer; }
+  label.check input { width:18px; height:18px; accent-color:var(--orange); }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+  .card-head h2 { margin:0; }
+  /* Save button for a whole form laid out in several cards: centred under all of them. */
+  .form-actions { grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; gap:4px; padding-top:8px; text-align:center; }
+  .form-actions .btn { min-width:220px; }
+  .form-actions p { margin:6px 0 0; }
+  /* On/off switch: a real checkbox (keyboard and screen readers work), drawn as a sliding toggle. */
+  .switch { position:relative; display:inline-flex; align-items:center; gap:10px; margin:0; cursor:pointer; font-weight:500; user-select:none; }
+  .switch input { position:absolute; opacity:0; width:1px; height:1px; }
+  .switch-track { position:relative; width:46px; height:26px; flex:none; border-radius:999px; background:#2f2f2f; border:1px solid #3a3a3a; transition:background .25s, border-color .25s, box-shadow .25s; }
+  .switch-track::after { content:""; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#8a8a85; transition:transform .25s cubic-bezier(.3,1.5,.6,1), background .25s; }
+  .switch input:checked + .switch-track { background:linear-gradient(135deg,var(--orange-hi),var(--orange)); border-color:var(--orange); box-shadow:0 0 14px rgba(255,90,31,.35); }
+  .switch input:checked + .switch-track::after { transform:translateX(20px); background:#fff; }
+  .switch input:focus-visible + .switch-track { outline:2px solid var(--orange-hi); outline-offset:3px; }
+  .switch-text { font-size:14px; color:var(--muted); }
+  .switch .on-text { display:none; color:#fff; }
+  .switch input:checked ~ .switch-text .on-text { display:inline; }
+  .switch input:checked ~ .switch-text .off-text { display:none; }
   input:focus, textarea:focus { outline:none; border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,90,31,.25); }
   a:focus-visible, button:focus-visible { outline:3px solid var(--orange-hi); outline-offset:3px; }
 
@@ -120,6 +160,23 @@
   .tabs a { padding:8px 16px; border:1px solid #333; border-radius:999px; background:transparent; text-decoration:none; color:var(--muted); font-weight:500; transition:border-color .2s,color .2s; }
   .tabs a:hover { border-color:var(--orange); color:#fff; }
   .tabs a.on { background:var(--orange); border-color:var(--orange); color:#0a0a0a; font-weight:600; }
+  .admin { display:grid; grid-template-columns:190px minmax(0,1fr); gap:34px; align-items:start; }
+  .admin-side { position:sticky; top:90px; display:flex; flex-direction:column; gap:6px; padding:14px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.02); }
+  .admin-side-title { margin:2px 8px 8px; font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .admin-side a { padding:10px 14px; border-radius:10px; text-decoration:none; color:var(--muted); font-weight:500; border-left:3px solid transparent; transition:background .2s,color .2s; }
+  .admin-side a:hover { background:rgba(255,255,255,.05); color:#fff; }
+  .admin-side a.on { background:rgba(255,90,31,.14); border-left-color:var(--orange); color:#fff; font-weight:600; }
+  .admin-main > h1:first-child { margin-top:0; }
+  /* Admin pages use more of the screen for their tables; the header and footer widen to match. */
+  body:has(.admin) main, body:has(.admin) .bar { max-width:1600px; }
+  @media (min-width:761px) { body:has(.admin) main, body:has(.admin) .bar { padding-left:32px; padding-right:32px; } }
+  @media (max-width:760px) {
+    .admin { grid-template-columns:1fr; gap:18px; }
+    .admin-side { position:static; flex-direction:row; flex-wrap:wrap; padding:8px; }
+    .admin-side-title { display:none; }
+    .admin-side a { border-left:0; border-bottom:3px solid transparent; }
+    .admin-side a.on { border-bottom-color:var(--orange); }
+  }
 
   .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   dl { margin:0; display:grid; grid-template-columns:max-content 1fr; gap:8px 18px; }
@@ -148,6 +205,17 @@
   html { scroll-behavior:smooth; }
   .site-header { transition:background .3s, box-shadow .3s; }
   .site-header.scrolled { background:rgba(10,10,10,.94); box-shadow:0 8px 30px rgba(0,0,0,.45); }
+
+  /* ---------- pop-up message (form problems) ---------- */
+  .popup { width:min(440px, calc(100vw - 40px)); padding:28px 26px 24px; border:1px solid rgba(255,90,31,.45); border-radius:16px; color:var(--text);
+    background:radial-gradient(360px 200px at 100% 0%, rgba(255,90,31,.16), transparent 70%), var(--surface); box-shadow:0 24px 70px rgba(0,0,0,.6); }
+  .popup::backdrop { background:rgba(10,10,10,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); }
+  .popup[open] { animation:popIn .22s cubic-bezier(.2,.7,.2,1); }
+  .popup h2 { display:flex; align-items:center; gap:12px; margin:0 0 14px; font-size:28px; }
+  .popup h2::before { content:""; flex:none; width:10px; height:24px; border-radius:2px; transform:skewX(-14deg); background:linear-gradient(160deg,var(--orange-hi),var(--orange-lo)); }
+  .popup ul { margin:0 0 22px; padding-left:20px; display:grid; gap:8px; color:#e6e6e2; }
+  .popup .btn { width:100%; }
+  @keyframes popIn { from { opacity:0; transform:translateY(14px) scale(.97); } to { opacity:1; transform:none; } }
 
   /* ---------- loading overlay, shown while a form is being sent ---------- */
   .loader { position:fixed; inset:0; z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
@@ -194,6 +262,12 @@
   @if($errors->any()) <div class="alert err"><ul>@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div> @endif
   @yield('content')
 </main>
+@php $popupErrors = $errors->any() ? $errors->all() : (session('error') ? [session('error')] : []); @endphp
+<dialog class="popup" id="popup" aria-labelledby="popup-title" @if($popupErrors) data-open @endif>
+  <h2 id="popup-title">{{ __('Please check') }}</h2>
+  <ul id="popup-list">@foreach($popupErrors as $e)<li>{{ $e }}</li>@endforeach</ul>
+  <button class="btn" type="button" id="popup-ok">{{ __('OK') }}</button>
+</dialog>
 <div class="loader on" id="loader" role="status" aria-live="polite" aria-hidden="false">
   <div class="loader-bars" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="loader-text">{{ __('Please wait...') }}</div>
@@ -207,7 +281,57 @@
   // Loading overlay: shows when a form is really being sent, and blocks clicks until the next page opens.
   var loader = document.getElementById('loader');
   var submitting = false;   // once a form is sent, only the next page may hide the loader
-  function pageReady() { if (!submitting) setLoading(false); }
+  // Pop-up for form problems: errors from the server after a save, and fields the browser refuses before sending.
+  var popup = document.getElementById('popup'), popupList = document.getElementById('popup-list');
+  function showPopup(items) {
+    if (!popup || !popup.showModal) { alert(items.join('\n')); return; }
+    if (items) { popupList.innerHTML = ''; items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; popupList.appendChild(li); }); }
+    if (!popup.open) popup.showModal();
+  }
+  if (popup) {
+    document.getElementById('popup-ok').addEventListener('click', function () { popup.close(); });
+    popup.addEventListener('close', function () { if (firstInvalid) { firstInvalid.focus(); firstInvalid = null; } });
+  }
+  // Our own wording (translated), instead of the browser's message, which is always in the browser's language.
+  var fieldText = {!! json_encode([
+    'missing' => __('Please fill in this field.'),
+    'choose' => __('Please choose an option.'),
+    'email' => __('Please enter a valid email address.'),
+    'number' => __('Please enter a number.'),
+    'date' => __('Please enter a full date, or clear it completely.'),
+    'min' => __('Must be at least :min.'),
+    'max' => __('Must be no more than :max.'),
+    'short' => __('Must be at least :min characters.'),
+    'long' => __('Must be no more than :max characters.'),
+    'step' => __('Please enter a valid value.'),
+  ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
+  function fieldProblem(el) {
+    var v = el.validity, t = el.type;
+    if (v.badInput) return t === 'date' ? fieldText.date : fieldText.number;
+    if (v.valueMissing) return (t === 'checkbox' || t === 'radio' || el.tagName === 'SELECT') ? fieldText.choose : fieldText.missing;
+    if (v.typeMismatch) return t === 'email' ? fieldText.email : fieldText.step;
+    if (v.rangeUnderflow) return fieldText.min.replace(':min', el.min);
+    if (v.rangeOverflow) return fieldText.max.replace(':max', el.max);
+    if (v.tooShort) return fieldText.short.replace(':min', el.minLength);
+    if (v.tooLong) return fieldText.long.replace(':max', el.maxLength);
+    if (v.stepMismatch || v.patternMismatch) return fieldText.step;
+    return el.validationMessage;
+  }
+  var invalidNow = [], firstInvalid = null;
+  document.addEventListener('invalid', function (e) {
+    e.preventDefault(); // use our pop-up instead of the small browser bubble
+    var el = e.target, label = el.labels && el.labels[0] ? el.labels[0].textContent.trim() : (el.placeholder || el.name);
+    if (!invalidNow.length) {
+      firstInvalid = el;
+      setTimeout(function () { showPopup(invalidNow); invalidNow = []; }, 0);
+    }
+    invalidNow.push(label + ': ' + fieldProblem(el));
+  }, true);
+  function pageReady() {
+    if (submitting) return;
+    setLoading(false);
+    if (popup && popup.hasAttribute('data-open')) { popup.removeAttribute('data-open'); showPopup(null); } // only once
+  }
   function setLoading(on) {
     if (!loader) return;
     loader.classList.toggle('on', on);
