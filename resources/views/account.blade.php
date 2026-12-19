@@ -2,7 +2,8 @@
 @section('title', 'My account')
 @section('content')
 <h1>My account</h1>
-<p class="muted">{{ $user->name }} &middot; {{ $user->email }} &middot; <a href="{{ route('profile.show') }}">Edit profile</a></p>
+<p class="muted">{{ $user->name }} &middot; {{ $user->email }}</p>
+<p><a class="btn sm light" href="{{ route('profile.show') }}">Edit profile</a></p>
 
 @if(!$user->isVerified())
   <div class="alert info">Verify your email to see your plans. <a href="{{ route('verify.show') }}">Enter your code</a>.</div>
