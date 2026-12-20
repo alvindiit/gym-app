@@ -387,6 +387,7 @@
   setTimeout(function () { if (!document.querySelector('.reveal.in')) els.forEach(function (e) { e.classList.add('in'); }); }, 1800);
 })();
 </script>
+@include('partials.lang-spell')
 @stack('scripts')
 </body>
 </html>
