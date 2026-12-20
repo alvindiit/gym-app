@@ -1,11 +1,13 @@
 {{--
-  "Language spell": clicking EN / 中文 casts a spell. A ring bursts from the button, words rain down in the new
-  language, the screen darkens and the page switches. On the new page the words keep falling while the curtain lifts.
+  "Language spell": clicking EN / 中文 casts a spell. A ring bursts from the button, words in the new language shoot
+  in 3D from the screen down onto the page (each landing with a ripple), the screen darkens and the page switches.
+  On the new page more words shoot in while the curtain lifts.
   Plain Web Animations API, no libraries. Skipped for "reduce motion", for Ctrl/Shift/middle clicks, and without JavaScript.
   Included once by layout.blade.php, so it works on every page.
 --}}
 <style>
-  .spell { position:fixed; inset:0; z-index:1100; pointer-events:none; overflow:hidden; }
+  /* perspective = the "camera": words start close to your eyes and fly into the screen */
+  .spell { position:fixed; inset:0; z-index:1100; pointer-events:none; overflow:hidden; perspective:1000px; perspective-origin:50% 45%; }
   .spell-dim { position:absolute; inset:0; opacity:0;
     background:radial-gradient(circle at var(--sx,50%) var(--sy,0%), rgba(255,90,31,.28), rgba(10,10,10,.94) 55%); }
   .spell-dim.solid { opacity:1; background:radial-gradient(circle at 50% 0%, rgba(255,90,31,.22), rgba(10,10,10,.97) 60%); }
@@ -16,6 +18,7 @@
   .spell-word.s { color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.75); text-shadow:none; }
   .spell-ring { position:absolute; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%;
     border:3px solid var(--orange-hi); box-shadow:0 0 30px rgba(255,90,31,.85), inset 0 0 22px rgba(255,90,31,.6); }
+  .spell-hit { position:absolute; width:70px; height:70px; border-radius:50%; border:2px solid var(--orange-hi); box-shadow:0 0 22px rgba(255,90,31,.7); }
   .spell-spark { position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 12px 3px var(--orange); }
 </style>
 <script>
@@ -35,23 +38,42 @@
     return l;
   }
 
-  // Words falling from the top (or from anywhere on screen when fromY is a range) down past the bottom edge.
-  function rain(l, words, o) {
-    for (var i = 0; i < o.count; i++) {
+  // 3D shot: each word starts right in front of the "camera" (huge, blurred), flies into the screen,
+  // hits the page at its landing spot (small bounce + orange ripple), then sinks away.
+  function shoot(l, words, o) {
+    var W = window.innerWidth, H = window.innerHeight, small = W < 700;
+    var count = small ? Math.round(o.count * .6) : o.count;
+    for (var i = 0; i < count; i++) {
       var w = document.createElement('span');
       w.className = 'spell-word ' + ['o', 'w', 's'][i % 3];
       w.textContent = pick(words);
-      w.style.fontSize = rnd(18, 66).toFixed(0) + 'px';
-      w.style.left = rnd(-4, 94).toFixed(1) + 'vw';
+      w.style.fontSize = rnd(20, small ? 44 : 60).toFixed(0) + 'px';
+      var x = rnd(.04, .96) * W, y = rnd(o.yMin, .95) * H;
+      w.style.left = x.toFixed(0) + 'px'; w.style.top = y.toFixed(0) + 'px';
       l.appendChild(w);
-      var y0 = rnd(o.fromY[0], o.fromY[1]), r0 = rnd(-35, 35), r1 = r0 + rnd(-140, 140);
-      var a = w.animate([
-        { transform:'translate3d(0,' + y0 + 'vh,0) rotate(' + r0 + 'deg) scale(.5)', opacity:0 },
-        { opacity:1, offset:.1 },
-        { transform:'translate3d(' + rnd(-8, 8) + 'vw,118vh,0) rotate(' + r1 + 'deg) scale(1)', opacity:1 }
-      ], { duration:rnd(o.min, o.max), delay:rnd(0, o.spread), easing:'cubic-bezier(.45,0,.9,.55)', fill:'both' });
-      a.onfinish = (function (el) { return function () { el.remove(); }; })(w);
+      var z0 = rnd(620, 880), z1 = rnd(-360, -120), r0 = rnd(-60, 60), r1 = rnd(-14, 14);
+      var at = function (z, r, extra) { return 'translate(-50%,-50%) translateZ(' + z + 'px) rotate(' + r + 'deg)' + (extra || ''); };
+      var start = { transform:at(z0, r0), opacity:0 }, mid = { opacity:1, offset:.22 }, end = { transform:at(z1, r1), opacity:1 };
+      if (!small) { start.filter = 'blur(10px)'; mid.filter = 'blur(3px)'; end.filter = 'blur(0px)'; }
+      var fly = w.animate([start, mid, end], { duration:rnd(o.min, o.max), delay:rnd(0, o.spread), easing:'cubic-bezier(.5,0,.78,.42)', fill:'both' });
+      fly.onfinish = (function (el, px, py, z, r, n) { return function () { land(l, el, px, py, z, r, n); }; })(w, x, y, z1, r1, i);
     }
+  }
+  function land(l, w, x, y, z, r, n) {
+    var base = 'translate(-50%,-50%) translateZ(' + z + 'px) rotate(' + r + 'deg)';
+    w.animate([
+      { transform:base + ' scale(1)', opacity:1 },
+      { transform:base + ' scale(1.22)', opacity:1, offset:.14 },
+      { transform:'translate(-50%,-50%) translateZ(' + (z - 260) + 'px) rotate(' + r + 'deg) scale(.9)', opacity:0 }
+    ], { duration:rnd(550, 950), easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards' }).onfinish = function () { w.remove(); };
+    if (n % 3) return;   // a ripple for every third word is enough
+    var h = document.createElement('div');
+    h.className = 'spell-hit'; h.style.left = x + 'px'; h.style.top = y + 'px';
+    l.appendChild(h);
+    h.animate([
+      { transform:'translate(-50%,-50%) translateZ(' + z + 'px) scale(.2)', opacity:.95 },
+      { transform:'translate(-50%,-50%) translateZ(' + z + 'px) scale(3.2)', opacity:0 }
+    ], { duration:650, easing:'cubic-bezier(.15,.8,.3,1)', fill:'forwards' }).onfinish = function () { h.remove(); };
   }
 
   // A glowing ring and sparks bursting out of the point where the spell was cast.
@@ -85,7 +107,7 @@
     dim.style.setProperty('--sx', x + 'px'); dim.style.setProperty('--sy', y + 'px');
     l.appendChild(dim);
     burst(l, x, y);
-    rain(l, WORDS[to].concat(WORDS[other].slice(0, 4)), { count:70, spread:900, fromY:[-18, -8], min:1300, max:2300 });
+    shoot(l, WORDS[to].concat(WORDS[other].slice(0, 4)), { count:70, spread:800, yMin:.1, min:650, max:1050 });
     dim.animate([{ opacity:0 }, { opacity:1 }], { duration:500, delay:550, easing:'ease-in', fill:'forwards' });
     try { sessionStorage.setItem('langSpell', to); } catch (_) {}
     setTimeout(function () { window.location.href = a.href; }, 1150);
@@ -98,7 +120,7 @@
     var l = layer(), dim = document.createElement('div'), done = false;
     dim.className = 'spell-dim solid';
     l.appendChild(dim);
-    rain(l, WORDS[arriving], { count:46, spread:600, fromY:[-15, 55], min:900, max:1700 });
+    shoot(l, WORDS[arriving], { count:46, spread:1200, yMin:.1, min:600, max:950 });
     var reveal = function () {
       if (done) return;
       done = true;
