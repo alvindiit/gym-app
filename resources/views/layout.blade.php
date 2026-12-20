@@ -236,6 +236,7 @@
 @stack('styles')
 </head>
 <body>
+@include('partials.lang-spell')
 <header class="site-header"><div class="bar">
   <a class="brand" href="{{ route('home') }}">{{ config('gym.name') }}</a>
   <nav class="nav">
