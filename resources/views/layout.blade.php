@@ -387,5 +387,6 @@
   setTimeout(function () { if (!document.querySelector('.reveal.in')) els.forEach(function (e) { e.classList.add('in'); }); }, 1800);
 })();
 </script>
+@stack('scripts')
 </body>
 </html>
