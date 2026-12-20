@@ -236,6 +236,7 @@
 @stack('styles')
 </head>
 <body>
+@include('partials.lang-spell')
 <header class="site-header"><div class="bar">
   <a class="brand" href="{{ route('home') }}">{{ config('gym.name') }}</a>
   <nav class="nav">
@@ -387,7 +388,6 @@
   setTimeout(function () { if (!document.querySelector('.reveal.in')) els.forEach(function (e) { e.classList.add('in'); }); }, 1800);
 })();
 </script>
-@include('partials.lang-spell')
 @stack('scripts')
 </body>
 </html>

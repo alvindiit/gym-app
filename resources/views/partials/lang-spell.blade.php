@@ -3,7 +3,8 @@
   in 3D from the screen down onto the page (each landing with a ripple), the screen darkens and the page switches.
   On the new page more words shoot in while the curtain lifts.
   Plain Web Animations API, no libraries. Skipped for "reduce motion", for Ctrl/Shift/middle clicks, and without JavaScript.
-  Included once by layout.blade.php, so it works on every page.
+  Included once by layout.blade.php right after <body>, so it works on every page and runs before the page is painted.
+  The words in the air are saved when the old page unloads and carry on, mid-flight, on the new page.
 --}}
 <style>
   /* perspective = the "camera": words start close to your eyes and fly into the screen */
@@ -29,6 +30,8 @@
     en: ['Strength', 'Power', 'Cardio', 'Train', 'Sweat', 'Push', 'Limits', 'Energy', 'Focus', 'Gym', 'Lift', 'Move', 'Strong', 'Hello!'],
     zh: ['力量', '能量', '有氧', '训练', '汗水', '突破', '极限', '活力', '专注', '健身', '举重', '运动', '强壮', '你好！']
   };
+  var FLY = 'cubic-bezier(.5,0,.78,.42)', LAND = 'cubic-bezier(.2,.7,.3,1)';
+  var live = [];   // every word in the air right now, so the shower can continue on the next page
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function layer() {
@@ -37,43 +40,59 @@
     document.body.appendChild(l);
     return l;
   }
+  function addDim(l, sx, sy) {
+    var dim = document.createElement('div');
+    dim.className = 'spell-dim';
+    dim.style.setProperty('--sx', sx); dim.style.setProperty('--sy', sy);
+    l.appendChild(dim);
+    return dim;
+  }
 
-  // 3D shot: each word starts right in front of the "camera" (huge, blurred), flies into the screen,
-  // hits the page at its landing spot (small bounce + orange ripple), then sinks away.
+  // One word = one animation: it starts right in front of the "camera" (huge, blurred), flies into the screen,
+  // hits the page (small bounce + orange ripple), then sinks away. One animation, so it can be resumed at any moment.
+  function word(l, s, elapsed) {
+    var w = document.createElement('span'), small = window.innerWidth < 700;
+    w.className = 'spell-word ' + s.c; w.textContent = s.t; w.style.fontSize = s.f + 'px';
+    w.style.left = s.x + 'px'; w.style.top = s.y + 'px';
+    l.appendChild(w);
+    var at = function (z, r, k) { return 'translate(-50%,-50%) translateZ(' + z + 'px) rotate(' + r + 'deg) scale(' + k + ')'; };
+    var p = s.d / (s.d + s.ld);   // the part of the time spent flying
+    var k = [
+      { offset:0, transform:at(s.z0, s.r0, 1), opacity:0, easing:FLY },
+      { offset:p * .22, opacity:1, easing:FLY },
+      { offset:p, transform:at(s.z1, s.r1, 1), opacity:1, easing:LAND },
+      { offset:p + (1 - p) * .14, transform:at(s.z1, s.r1, 1.22), opacity:1, easing:LAND },
+      { offset:1, transform:at(s.z1 - 260, s.r1, .9), opacity:0 }
+    ];
+    if (!small) { k[0].filter = 'blur(10px)'; k[1].filter = 'blur(3px)'; k[2].filter = 'blur(0px)'; k[4].filter = 'blur(0px)'; }
+    var a = w.animate(k, { duration:s.d + s.ld, delay:s.dl, fill:'both' });
+    if (elapsed) a.currentTime = elapsed;
+    var item = { s:s, a:a };
+    live.push(item);
+    a.onfinish = function () { w.remove(); live.splice(live.indexOf(item), 1); };
+    var hitIn = s.dl + s.d - (elapsed || 0);   // a ripple for every third word, at the moment it lands
+    if (s.h && hitIn > 0) setTimeout(function () { hit(l, s); }, hitIn);
+  }
+  function hit(l, s) {
+    var h = document.createElement('div');
+    h.className = 'spell-hit'; h.style.left = s.x + 'px'; h.style.top = s.y + 'px';
+    l.appendChild(h);
+    h.animate([
+      { transform:'translate(-50%,-50%) translateZ(' + s.z1 + 'px) scale(.2)', opacity:.95 },
+      { transform:'translate(-50%,-50%) translateZ(' + s.z1 + 'px) scale(3.2)', opacity:0 }
+    ], { duration:650, easing:'cubic-bezier(.15,.8,.3,1)', fill:'forwards' }).onfinish = function () { h.remove(); };
+  }
   function shoot(l, words, o) {
     var W = window.innerWidth, H = window.innerHeight, small = W < 700;
     var count = small ? Math.round(o.count * .6) : o.count;
     for (var i = 0; i < count; i++) {
-      var w = document.createElement('span');
-      w.className = 'spell-word ' + ['o', 'w', 's'][i % 3];
-      w.textContent = pick(words);
-      w.style.fontSize = rnd(20, small ? 44 : 60).toFixed(0) + 'px';
-      var x = rnd(.04, .96) * W, y = rnd(o.yMin, .95) * H;
-      w.style.left = x.toFixed(0) + 'px'; w.style.top = y.toFixed(0) + 'px';
-      l.appendChild(w);
-      var z0 = rnd(620, 880), z1 = rnd(-360, -120), r0 = rnd(-60, 60), r1 = rnd(-14, 14);
-      var at = function (z, r, extra) { return 'translate(-50%,-50%) translateZ(' + z + 'px) rotate(' + r + 'deg)' + (extra || ''); };
-      var start = { transform:at(z0, r0), opacity:0 }, mid = { opacity:1, offset:.22 }, end = { transform:at(z1, r1), opacity:1 };
-      if (!small) { start.filter = 'blur(10px)'; mid.filter = 'blur(3px)'; end.filter = 'blur(0px)'; }
-      var fly = w.animate([start, mid, end], { duration:rnd(o.min, o.max), delay:rnd(0, o.spread), easing:'cubic-bezier(.5,0,.78,.42)', fill:'both' });
-      fly.onfinish = (function (el, px, py, z, r, n) { return function () { land(l, el, px, py, z, r, n); }; })(w, x, y, z1, r1, i);
+      word(l, {
+        t:pick(words), c:['o', 'w', 's'][i % 3], f:Math.round(rnd(10, small ? 34 : 50)),
+        x:Math.round(rnd(.04, .96) * W), y:Math.round(rnd(o.yMin, .95) * H),
+        z0:Math.round(rnd(620, 880)), z1:Math.round(rnd(-360, -120)), r0:Math.round(rnd(-60, 60)), r1:Math.round(rnd(-14, 14)),
+        d:Math.round(rnd(o.min, o.max)), ld:Math.round(rnd(450, 750)), dl:Math.round(rnd(o.from || 0, o.spread)), h:i % 3 === 0
+      });
     }
-  }
-  function land(l, w, x, y, z, r, n) {
-    var base = 'translate(-50%,-50%) translateZ(' + z + 'px) rotate(' + r + 'deg)';
-    w.animate([
-      { transform:base + ' scale(1)', opacity:1 },
-      { transform:base + ' scale(1.22)', opacity:1, offset:.14 },
-      { transform:'translate(-50%,-50%) translateZ(' + (z - 260) + 'px) rotate(' + r + 'deg) scale(.9)', opacity:0 }
-    ], { duration:rnd(550, 950), easing:'cubic-bezier(.2,.7,.3,1)', fill:'forwards' }).onfinish = function () { w.remove(); };
-    if (n % 3) return;   // a ripple for every third word is enough
-    var h = document.createElement('div');
-    h.className = 'spell-hit'; h.style.left = x + 'px'; h.style.top = y + 'px';
-    l.appendChild(h);
-    h.animate([
-      { transform:'translate(-50%,-50%) translateZ(' + z + 'px) scale(.2)', opacity:.95 },
-      { transform:'translate(-50%,-50%) translateZ(' + z + 'px) scale(3.2)', opacity:0 }
-    ], { duration:650, easing:'cubic-bezier(.15,.8,.3,1)', fill:'forwards' }).onfinish = function () { h.remove(); };
   }
 
   // A glowing ring and sparks bursting out of the point where the spell was cast.
@@ -93,48 +112,58 @@
     }
   }
 
-  // Leaving: cast the spell, then open the language link.
+  // Leaving: cast the spell, then open the language link. The words keep flying while the next page loads.
+  var casting = null;
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('.nav .lang a') : null;
-    if (!a || a.classList.contains('on') || reduce) return;
+    if (!a || a.classList.contains('on') || reduce || casting) return;
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     var to = (a.getAttribute('hreflang') || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
     var other = to === 'zh' ? 'en' : 'zh';
-    var l = layer(), dim = document.createElement('div'), r = a.getBoundingClientRect();
+    var l = layer(), r = a.getBoundingClientRect();
     var x = r.left + r.width / 2, y = r.top + r.height / 2;
-    dim.className = 'spell-dim';
-    dim.style.setProperty('--sx', x + 'px'); dim.style.setProperty('--sy', y + 'px');
-    l.appendChild(dim);
+    casting = { to:to, sx:Math.round(x) + 'px', sy:Math.round(y) + 'px' };
+    var dim = addDim(l, casting.sx, casting.sy);
     burst(l, x, y);
-    shoot(l, WORDS[to].concat(WORDS[other].slice(0, 4)), { count:70, spread:800, yMin:.1, min:650, max:1050 });
-    dim.animate([{ opacity:0 }, { opacity:1 }], { duration:500, delay:550, easing:'ease-in', fill:'forwards' });
-    try { sessionStorage.setItem('langSpell', to); } catch (_) {}
-    setTimeout(function () { window.location.href = a.href; }, 1150);
+    // the shower lasts longer than the click-to-navigate time, so it is still raining when the new page appears
+    shoot(l, WORDS[to].concat(WORDS[other].slice(0, 4)), { count:80, spread:1000, yMin:.1, min:500, max:850 });
+    dim.animate([{ opacity:0 }, { opacity:1 }], { duration:450, delay:350, easing:'ease-in', fill:'forwards' });
+    setTimeout(function () { window.location.href = a.href; }, 850);
   });
 
-  // Arriving on the page in the new language: the words are still falling, then the curtain lifts.
-  var arriving = null;
-  try { arriving = sessionStorage.getItem('langSpell'); sessionStorage.removeItem('langSpell'); } catch (_) {}
-  if (arriving && WORDS[arriving] && !reduce) {
-    var l = layer(), dim = document.createElement('div'), done = false;
-    dim.className = 'spell-dim solid';
-    l.appendChild(dim);
-    shoot(l, WORDS[arriving], { count:46, spread:1200, yMin:.1, min:600, max:950 });
+  // The very last moment on the old page: write down every word still in the air (where it is in its flight).
+  window.addEventListener('pagehide', function () {
+    if (!casting) return;
+    var words = live.map(function (it) { return { s:it.s, e:Math.round(it.a.currentTime || 0) }; });
+    try { sessionStorage.setItem('langSpell', JSON.stringify({ to:casting.to, sx:casting.sx, sy:casting.sy, at:Date.now(), words:words })); } catch (_) {}
+  });
+
+  // Arriving on the new page: the same words carry on from exactly where they were, more keep falling,
+  // then the curtain lifts. This script runs at the top of <body>, so the page is never seen without the curtain.
+  var st = null;
+  try { st = JSON.parse(sessionStorage.getItem('langSpell') || 'null'); sessionStorage.removeItem('langSpell'); } catch (_) {}
+  if (st && WORDS[st.to] && !reduce && Date.now() - st.at < 8000) {
+    var l = layer(), dim = addDim(l, st.sx, st.sy), gap = Date.now() - st.at, done = false;
+    dim.style.opacity = 1;
+    (st.words || []).forEach(function (w) { if (w.s) word(l, w.s, w.e + gap); });
+    shoot(l, WORDS[st.to], { count:34, from:0, spread:400, yMin:.1, min:500, max:800 });
     var reveal = function () {
       if (done) return;
       done = true;
-      dim.animate([{ opacity:1 }, { opacity:0 }], { duration:750, easing:'ease-out', fill:'forwards' });
-      setTimeout(function () { l.remove(); }, 2200);
+      dim.animate([{ opacity:1 }, { opacity:0 }], { duration:700, easing:'ease-out', fill:'forwards' });
+      setTimeout(function () { l.remove(); }, 1900);
     };
-    if (document.readyState === 'complete') setTimeout(reveal, 200);
-    else window.addEventListener('load', function () { setTimeout(reveal, 200); });
-    setTimeout(reveal, 4000);   // never leave the page covered
+    var later = function () { setTimeout(reveal, 250); };
+    if (document.readyState === 'complete') later(); else window.addEventListener('load', later);
+    setTimeout(reveal, 3000);   // never leave the page covered
   }
 
   // Coming back with the browser Back button: never show a leftover spell over the page.
   window.addEventListener('pageshow', function (e) {
-    if (e.persisted) document.querySelectorAll('.spell').forEach(function (n) { n.remove(); });
+    if (!e.persisted) return;
+    casting = null; live = [];
+    document.querySelectorAll('.spell').forEach(function (n) { n.remove(); });
   });
 })();
 </script>
