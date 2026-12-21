@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPlanController;
+use App\Http\Controllers\Admin\AdminScanController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
@@ -48,6 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/orders/{orderNo}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 
     Route::get('/account', [AccountController::class, 'index'])->name('account');
+    Route::get('/account/history', [AccountController::class, 'history'])->name('account.history');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1')->name('profile.password');
@@ -58,6 +60,11 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::prefix('admin')->middleware(['auth', EnsureAdmin::class])->name('admin.')->group(function () {
+    Route::get('/scan', [AdminScanController::class, 'index'])->name('scan.index');
+    Route::post('/scan', [AdminScanController::class, 'find'])->name('scan.find');
+    Route::get('/scan/history', [AdminScanController::class, 'history'])->name('scan.history');
+    Route::get('/scan/{token}', [AdminScanController::class, 'show'])->where('token', '[A-Za-z0-9]{6}')->name('scan.show');
+    Route::post('/scan/{token}/use', [AdminScanController::class, 'useSession'])->where('token', '[A-Z0-9]{6}')->name('scan.use');
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->whereNumber('id')->name('orders.show');
     Route::get('/payments/{id}/receipt', [AdminOrderController::class, 'receipt'])->whereNumber('id')->name('payments.receipt');

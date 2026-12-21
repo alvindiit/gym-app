@@ -31,7 +31,8 @@ class AuthController extends Controller
         }
 
         if ($user->role === 'admin') {
-            return redirect()->route('admin.orders.index');
+            // back to the page they were trying to open (e.g. a scanned QR link), else Orders
+            return redirect()->intended(route('admin.orders.index'));
         }
         if (session('plan_id')) {
             return redirect()->route('checkout');

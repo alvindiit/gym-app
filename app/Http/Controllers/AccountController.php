@@ -7,26 +7,51 @@ use Illuminate\Support\Facades\DB;
 
 class AccountController extends Controller
 {
+    /** My account: the customer's orders, with a mini QR on orders whose plan can still be used. */
     public function index(Request $r)
     {
         $user = $r->user();
 
-        // Plans are shown only after the email is verified (or the gym verified it by hand).
-        $memberships = collect();
-        if ($user->isVerified()) {
-            $memberships = DB::table('memberships as m')
-                ->join('plans as p', 'p.id', '=', 'm.plan_id')
-                ->where('m.user_id', $user->id)
-                ->orderByDesc('m.id')
-                ->select('m.*', 'p.name as plan_name')->get();
-        }
-
         $orders = DB::table('orders as o')
             ->join('plans as p', 'p.id', '=', 'o.plan_id')
+            // LEFT JOIN: unpaid orders have no membership, but must still be listed
+            ->leftJoin('memberships as m', 'm.order_id', '=', 'o.id')
             ->where('o.user_id', $user->id)
             ->orderByDesc('o.id')->limit(20)
-            ->select('o.*', 'p.name as plan_name')->get();
+            ->select('o.*', 'p.name as plan_name',
+                'm.qr_token', 'm.sessions_total', 'm.sessions_used', 'm.expires_at as plan_expires_at')
+            ->get();
 
-        return view('account', compact('user', 'memberships', 'orders'));
+        // Plans (and so their QR codes) are shown only after the email is verified.
+        $showPlans = $user->isVerified();
+
+        return view('account', compact('user', 'orders', 'showPlans'));
+    }
+
+    /** Session history: every time the gym used one of this customer's sessions. */
+    public function history(Request $r)
+    {
+        $user = $r->user();
+        $perPage = 50;
+        $page = max(1, (int) $r->query('page', 1));
+
+        // only rows for THIS customer's orders, so nobody can see someone else's visits
+        $base = DB::table('audit_log as a')
+            ->join('orders as o', 'o.id', '=', 'a.order_id')
+            ->where('a.action', 'session_used')
+            ->where('o.user_id', $user->id);
+
+        $total = (clone $base)->count();
+
+        $rows = (clone $base)
+            ->join('plans as p', 'p.id', '=', 'o.plan_id')
+            ->orderByDesc('a.id')
+            ->offset(($page - 1) * $perPage)->limit($perPage)
+            ->select('a.created_at', 'a.note', 'o.order_no', 'p.name as plan_name')
+            ->get();
+
+        $pages = max(1, (int) ceil($total / $perPage));
+
+        return view('account-history', compact('rows', 'total', 'page', 'pages'));
     }
 }
