@@ -6,8 +6,8 @@
 <p class="muted">{{ $user->name }} &middot; {{ $user->email }}</p>
 <p><a class="btn sm light" href="{{ route('profile.show') }}">{{ __('Edit profile') }}</a></p>
 
-@if(!$showPlans)
-  <div class="alert info">{{ __('Verify your email to see your plans.') }} <a href="{{ route('verify.show') }}">{{ __('Enter your code') }}</a>{{ __('.') }}</div>
+@if(!$user->isVerified())
+  <div class="alert info">{{ __('Your email is not verified yet.') }} <a href="{{ route('verify.show') }}">{{ __('Enter your code') }}</a>{{ __('.') }}</div>
 @endif
 
 <div class="orders-head">
@@ -23,7 +23,7 @@
   <tr><th>{{ __('Order') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th><th></th></tr>
   @forelse($orders->where('status', '!=', 'cancelled') as $o)
     @php
-      $hasPlan = $showPlans && $o->qr_token;
+      $hasPlan = (bool) $o->qr_token;
       $left = $hasPlan ? $o->sessions_total - $o->sessions_used : 0;
       $usable = $hasPlan && $left > 0 && (!$o->plan_expires_at || \Illuminate\Support\Carbon::parse($o->plan_expires_at)->isFuture());
     @endphp

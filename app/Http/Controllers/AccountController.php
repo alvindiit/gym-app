@@ -22,10 +22,9 @@ class AccountController extends Controller
                 'm.qr_token', 'm.sessions_total', 'm.sessions_used', 'm.expires_at as plan_expires_at')
             ->get();
 
-        // Plans (and so their QR codes) are shown only after the email is verified.
-        $showPlans = $user->isVerified();
-
-        return view('account', compact('user', 'orders', 'showPlans'));
+        // Plans and QR codes are shown whether or not the email is verified:
+        // the gym already checked the payment, so the customer should be able to use what they paid for.
+        return view('account', compact('user', 'orders'));
     }
 
     /** Session history: every time the gym used one of this customer's sessions. */
