@@ -15,7 +15,43 @@
 </div>
 
 @if($order->status === 'paid')
-  <div class="alert ok">{{ __('Payment confirmed. Your plan is active.') }} <a href="{{ route('account') }}">{{ __('Go to my account') }}</a>{{ __('.') }}</div>
+  <div class="alert ok">{{ __('Payment confirmed. Your plan is active.') }}</div>
+
+  @if($membership)
+    @include('partials.qr')
+    @php
+      $left = $membership->sessions_total - $membership->sessions_used;
+      $planExpired = $membership->expires_at && \Illuminate\Support\Carbon::parse($membership->expires_at)->isPast();
+    @endphp
+    <div class="card plan-card" style="margin:12px 0">
+      <div>
+        <h2 style="margin-top:0">{{ __('My plan') }}</h2>
+        <dl>
+          <dt>{{ __('Sessions left') }}</dt><dd><strong>{{ __(':left of :total sessions left', ['left' => $left, 'total' => $membership->sessions_total]) }}</strong></dd>
+          <dt>{{ __('Starts') }}</dt><dd>{{ \Illuminate\Support\Carbon::parse($membership->starts_at)->format('d M Y') }}</dd>
+          <dt>{{ __('Expires') }}</dt><dd>{{ $membership->expires_at ? \Illuminate\Support\Carbon::parse($membership->expires_at)->format('d M Y') : __('no expiry') }}</dd>
+        </dl>
+      </div>
+      <div class="plan-qr">
+        @if($left <= 0)
+          <p class="muted">{{ __('All sessions used.') }}</p>
+        @elseif($planExpired)
+          <p class="muted">{{ __('This plan has expired.') }}</p>
+        @elseif($membership->qr_token)
+          {{-- the QR holds the admin scan link; staff can also type the 6 characters --}}
+          <div class="qr-box" data-qr="{{ url('/admin/scan/' . $membership->qr_token) }}"></div>
+          <div class="qr-code">{{ $membership->qr_token }}</div>
+          <div class="muted">{{ __('Show this at the counter') }}</div>
+        @endif
+      </div>
+    </div>
+    @push('styles')
+    <style>
+      .plan-card { display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+      .plan-qr { text-align:center; flex:0 0 auto; margin:0 auto; }
+    </style>
+    @endpush
+  @endif
 
 @elseif($order->status === 'awaiting_verification')
   <div class="alert info">{{ __('We received your receipt. The gym is checking your payment and will confirm your plan.') }}</div>

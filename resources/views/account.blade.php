@@ -1,36 +1,44 @@
 @extends('layout')
 @section('title', __('My account'))
 @section('content')
+@include('partials.qr')
 <h1>{{ __('My account') }}</h1>
 <p class="muted">{{ $user->name }} &middot; {{ $user->email }}</p>
 <p><a class="btn sm light" href="{{ route('profile.show') }}">{{ __('Edit profile') }}</a></p>
 
-@if(!$user->isVerified())
+@if(!$showPlans)
   <div class="alert info">{{ __('Verify your email to see your plans.') }} <a href="{{ route('verify.show') }}">{{ __('Enter your code') }}</a>{{ __('.') }}</div>
-@else
-  <h2>{{ __('My plans') }}</h2>
-  @forelse($memberships as $m)
-    @php $left = $m->sessions_total - $m->sessions_used; @endphp
-    <div class="card" style="margin-bottom:12px">
-      <strong>{{ $m->plan_name }}</strong><br>
-      <span>{{ __(':left of :total sessions left', ['left' => $left, 'total' => $m->sessions_total]) }}</span><br>
-      <span class="muted">{{ __('Starts :date', ['date' => \Illuminate\Support\Carbon::parse($m->starts_at)->format('d M Y')]) }}
-        @if($m->expires_at) &middot; {{ __('expires :date', ['date' => \Illuminate\Support\Carbon::parse($m->expires_at)->format('d M Y')]) }} @else &middot; {{ __('no expiry') }} @endif</span>
-    </div>
-  @empty
-    <p class="muted">{{ __('No active plan yet.') }} <a href="{{ route('plans') }}">{{ __('Choose a plan') }}</a>{{ __('.') }}</p>
-  @endforelse
 @endif
 
-<h2>{{ __('My orders') }}</h2>
+<div class="orders-head">
+  <h2>{{ __('My orders') }}</h2>
+  <a class="btn sm light" href="{{ route('account.history') }}">{{ __('Session history') }}</a>
+</div>
+@push('styles')
+<style>
+  .orders-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+</style>
+@endpush
 <div class="scroll"><table>
-  <tr><th>{{ __('Order') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th></tr>
+  <tr><th>{{ __('Order') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Amount') }}</th><th>{{ __('Status') }}</th><th></th><th></th></tr>
   @forelse($orders->where('status', '!=', 'cancelled') as $o)
+    @php
+      $hasPlan = $showPlans && $o->qr_token;
+      $left = $hasPlan ? $o->sessions_total - $o->sessions_used : 0;
+      $usable = $hasPlan && $left > 0 && (!$o->plan_expires_at || \Illuminate\Support\Carbon::parse($o->plan_expires_at)->isFuture());
+    @endphp
     <tr class="row-link" onclick="if(!event.target.closest('a,button,form')) location.href='{{ route('orders.show', $o->order_no) }}'">
       <td><a class="order-link" href="{{ route('orders.show', $o->order_no) }}" title="{{ __('View order details') }}">{{ $o->order_no }}</a></td>
-      <td>{{ $o->plan_name }}</td>
+      <td>
+        {{ $o->plan_name }}
+        @if($hasPlan)<br><span class="muted">{{ __(':left of :total sessions left', ['left' => $left, 'total' => $o->sessions_total]) }}</span>@endif
+      </td>
       <td>RM {{ number_format($o->amount_sen / 100, 2) }}</td>
       <td><span class="badge {{ $o->status }}">{{ __($o->status === 'rejected' ? 'Receipt rejected' : ucfirst(str_replace('_', ' ', $o->status))) }}</span></td>
+      <td>
+        {{-- mini preview only; the full-size code to scan is on the details page --}}
+        @if($usable)<div class="qr-box mini" data-qr="{{ url('/admin/scan/' . $o->qr_token) }}"></div>@endif
+      </td>
       <td>
         <div class="actions">
           @php $open = in_array($o->status, ['pending', 'rejected'], true); $canCancel = $open || $o->status === 'awaiting_verification'; @endphp
@@ -44,7 +52,7 @@
       </td>
     </tr>
   @empty
-    <tr><td colspan="5" class="muted">{{ __('No orders yet.') }}</td></tr>
+    <tr><td colspan="6" class="muted">{{ __('No orders yet.') }} <a href="{{ route('plans') }}">{{ __('Choose a plan') }}</a>{{ __('.') }}</td></tr>
   @endforelse
 </table></div>
 @endsection

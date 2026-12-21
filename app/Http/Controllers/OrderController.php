@@ -28,7 +28,13 @@ class OrderController extends Controller
             ->where('order_id', $order->id)->whereNotNull('receipt_path')
             ->orderByDesc('id')->get();
 
-        return view('orders.show', compact('order', 'rejected', 'receipts'));
+        // The plan this order bought (only exists once the gym confirmed the payment).
+        // Hidden until the email is verified, same as everywhere else.
+        $membership = $r->user()->isVerified()
+            ? DB::table('memberships')->where('order_id', $order->id)->first()
+            : null;
+
+        return view('orders.show', compact('order', 'rejected', 'receipts', 'membership'));
     }
 
     /** A customer can only open receipts of their own orders. */

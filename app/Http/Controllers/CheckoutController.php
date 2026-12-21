@@ -40,17 +40,15 @@ class CheckoutController extends Controller
 
         $r->merge([
             'email' => strtolower(trim((string) $r->input('email'))),
-            'email_confirmation' => strtolower(trim((string) $r->input('email_confirmation'))),
         ]);
 
         $data = $r->validate([
             'name'     => 'required|string|max:120',
             'phone'    => ['required', 'string', 'max:30', 'regex:/^[0-9+\-\s]{8,20}$/'],
-            'email'    => 'required|email:rfc|max:190|confirmed|unique:users,email',
+            'email'    => 'required|email:rfc|max:190|unique:users,email',
             'password' => 'required|string|min:6|max:100|confirmed',
         ], [
             'email.unique'    => __('This email is already registered. Please log in instead.'),
-            'email.confirmed' => __('The two email entries do not match.'),
             'phone.regex'     => __('Please enter a valid phone number.'),
         ]);
 

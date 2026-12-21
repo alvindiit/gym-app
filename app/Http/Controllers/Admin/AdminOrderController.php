@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\OrderTerms;
+use App\Support\QrToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -92,6 +93,7 @@ class AdminOrderController extends Controller
                 'sessions_used'  => 0,
                 'starts_at'      => $now,
                 'expires_at'     => $terms['valid_days'] ? $now->copy()->addDays($terms['valid_days']) : null,
+                'qr_token'       => QrToken::unique(),
             ]);
 
             DB::table('audit_log')->insert([

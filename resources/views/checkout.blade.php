@@ -19,8 +19,6 @@
       <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required autocomplete="tel">
       <label for="email">{{ __('Email') }}</label>
       <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email">
-      <label for="email_confirmation">{{ __('Type your email again') }}</label>
-      <input id="email_confirmation" name="email_confirmation" type="email" value="{{ old('email_confirmation') }}" required>
       <label for="password">{{ __('Password (at least 6 characters)') }}</label>
       <input id="password" name="password" type="password" required autocomplete="new-password">
       <label for="password_confirmation">{{ __('Type your password again') }}</label>
