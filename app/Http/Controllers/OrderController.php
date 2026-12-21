@@ -29,10 +29,7 @@ class OrderController extends Controller
             ->orderByDesc('id')->get();
 
         // The plan this order bought (only exists once the gym confirmed the payment).
-        // Hidden until the email is verified, same as everywhere else.
-        $membership = $r->user()->isVerified()
-            ? DB::table('memberships')->where('order_id', $order->id)->first()
-            : null;
+        $membership = DB::table('memberships')->where('order_id', $order->id)->first();
 
         return view('orders.show', compact('order', 'rejected', 'receipts', 'membership'));
     }

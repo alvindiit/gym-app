@@ -398,5 +398,6 @@
     "Search name, email, phone or code": "搜索姓名、电邮、电话或代码",
     "Back to :name": "返回 :name",
     "Use session": "使用课数",
-    "Show all customers": "显示所有顾客"
+    "Show all customers": "显示所有顾客",
+    "Your email is not verified yet.": "您的电邮尚未验证。"
 }
