@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Payments\PaymentGateway;
 use App\Support\EmailCodes;
 use App\Support\OrderTerms;
 use App\Support\PlanSale;
@@ -72,13 +73,17 @@ class CheckoutController extends Controller
         );
     }
 
-    public function placeOrder(Request $r)
+    public function placeOrder(Request $r, PaymentGateway $gateway)
     {
         $plan = $this->selectedPlan();
         if (!$plan) {
             return redirect()->route('plans');
         }
         $user = $r->user();
+
+        // 'billplz' = pay online (default when it is set up), 'manual' = bank transfer + receipt
+        $online = (bool) config('services.billplz.api_key');
+        $method = $online && $r->input('pay_method', 'billplz') === 'billplz' ? 'billplz' : 'manual';
 
         // Same plan already waiting for payment? Reuse it (stops double clicks).
         $existing = DB::table('orders')
@@ -88,7 +93,8 @@ class CheckoutController extends Controller
             })->first();
         if ($existing) {
             session()->forget('plan_id');
-            return redirect()->route('orders.show', $existing->order_no);
+            DB::table('orders')->where('id', $existing->id)->update(['pay_method' => $method, 'updated_at' => now()]);
+            return $this->afterOrder($existing->order_no, $method, $user, $gateway);
         }
 
         $orderNo = $this->newOrderNo();
@@ -98,13 +104,22 @@ class CheckoutController extends Controller
             'plan_id'    => $plan->id,
             'amount_sen' => $plan->price_sen, // price copied at purchase time
             'status'     => 'pending',
-            'pay_method' => 'manual',
+            'pay_method' => $method,
             'expires_at' => now()->addHours(config('gym.order_expiry_hours')),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
 
         session()->forget('plan_id');
+        return $this->afterOrder($orderNo, $method, $user, $gateway);
+    }
+
+    /** Online: straight to the Billplz payment page. Bank transfer: the order page with the bank details. */
+    private function afterOrder(string $orderNo, string $method, object $user, PaymentGateway $gateway)
+    {
+        if ($method === 'billplz') {
+            return app(BillplzController::class)->goToPayment($orderNo, $user, $gateway);
+        }
         return redirect()->route('orders.show', $orderNo);
     }
 

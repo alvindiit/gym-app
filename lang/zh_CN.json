@@ -401,9 +401,6 @@
     "Show all customers": "显示所有顾客",
     "Your email is not verified yet.": "您的电邮尚未验证。",
     "Pay online": "在线付款",
-    "FPX online banking, DuitNow QR, e-wallet or card. Your plan is activated as soon as the payment goes through.": "FPX 网上银行、DuitNow QR、电子钱包或信用卡。付款成功后，您的配套会立即启用。",
-    "Pay RM :amount online": "在线付款 RM :amount",
-    "Or pay by bank transfer and upload your receipt:": "或者用银行转账付款并上传收据：",
     "Online (Billplz)": "在线付款（Billplz）",
     "This order can no longer be paid. Please contact the gym: :phone": "此订单已无法付款。请联系健身房：:phone",
     "Online payment is not available right now. Please try again later or pay by bank transfer.": "在线付款暂时无法使用。请稍后再试，或使用银行转账。",
@@ -417,5 +414,14 @@
     "Online": "在线付款",
     "Bank transfer": "银行转账",
     "Ref:": "参考号：",
-    "No payments yet.": "还没有付款记录。"
+    "No payments yet.": "还没有付款记录。",
+    "Recommended": "推荐",
+    "E-wallet": "电子钱包",
+    "Card": "信用卡/借记卡",
+    "Pay now": "立即付款",
+    "Your plan is activated as soon as the payment goes through. Secure payment by Billplz.": "付款成功后，您的配套会立即启用。由 Billplz 提供安全付款。",
+    "Pay by bank transfer instead": "改用银行转账付款",
+    "How do you want to pay?": "您想怎样付款？",
+    "FPX, DuitNow QR, e-wallet or card. Your plan is activated straight away.": "FPX、DuitNow QR、电子钱包或信用卡。配套会立即启用。",
+    "Transfer yourself and upload the receipt. The gym checks it before your plan starts.": "自行转账并上传收据。健身房核对后，您的配套才会启用。"
 }

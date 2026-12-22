@@ -21,7 +21,15 @@ class BillplzController extends Controller
 {
     public function start(Request $r, string $orderNo, PaymentGateway $gateway)
     {
-        $user = $r->user();
+        return $this->goToPayment($orderNo, $r->user(), $gateway);
+    }
+
+    /**
+     * Send the customer to the Billplz payment page for their order (also used right after checkout).
+     * On a problem they land on the order page with the message, where bank transfer is still possible.
+     */
+    public function goToPayment(string $orderNo, object $user, PaymentGateway $gateway)
+    {
         $error = null;
 
         $url = DB::transaction(function () use ($orderNo, $user, $gateway, &$error) {
@@ -55,6 +63,7 @@ class BillplzController extends Controller
                 return null;
             }
 
+            DB::table('orders')->where('id', $order->id)->update(['pay_method' => 'billplz', 'updated_at' => now()]);
             DB::table('payments')->insert([
                 'order_id'     => $order->id,
                 'method'       => 'billplz',
@@ -68,7 +77,7 @@ class BillplzController extends Controller
         });
 
         if ($error) {
-            return back()->with('error', $error);
+            return redirect()->route('orders.show', $orderNo)->with('error', $error);
         }
         return redirect()->away($url);
     }

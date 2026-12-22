@@ -70,16 +70,31 @@
   @if($rejected)
     <div class="alert err">{{ __('Your last receipt was not accepted: :reason. Please upload a new one.', ['reason' => $rejected->reject_reason]) }}</div>
   @endif
-  @if(config('services.billplz.api_key'))
-    <div class="card" style="margin-bottom:16px">
-      <h2 style="margin-top:0">{{ __('Pay online') }}</h2>
-      <p class="muted">{{ __('FPX online banking, DuitNow QR, e-wallet or card. Your plan is activated as soon as the payment goes through.') }}</p>
+  @php
+    $online = (bool) config('services.billplz.api_key');
+    // bank transfer starts open when it is the only way, the customer chose it at checkout, or is already using it
+    $transferOpen = !$online || $order->pay_method === 'manual' || $rejected || $errors->has('receipt');
+  @endphp
+  @if($online)
+    <div class="card pay-online">
+      <div class="pay-head">
+        <h2>{{ __('Pay online') }}</h2>
+        <span class="pay-tag">{{ __('Recommended') }}</span>
+      </div>
+      <ul class="pay-methods">
+        <li>FPX</li><li>DuitNow QR</li><li>{{ __('E-wallet') }}</li><li>{{ __('Card') }}</li>
+      </ul>
+      <div class="pay-amount"><small>RM</small>{{ number_format($order->amount_sen / 100, 2) }}</div>
       <form method="post" action="{{ route('orders.pay', $order->order_no) }}">@csrf
-        <button class="btn accent" type="submit">{{ __('Pay RM :amount online', ['amount' => number_format($order->amount_sen / 100, 2)]) }}</button>
+        <button class="btn pay-btn" type="submit">{{ __('Pay now') }}</button>
       </form>
+      <p class="muted pay-note">{{ __('Your plan is activated as soon as the payment goes through. Secure payment by Billplz.') }}</p>
+      @if($order->expires_at)<p class="muted pay-note">{{ __('Please pay before :time.', ['time' => \Illuminate\Support\Carbon::parse($order->expires_at)->format('d M Y, H:i')]) }}</p>@endif
     </div>
-    <p class="muted">{{ __('Or pay by bank transfer and upload your receipt:') }}</p>
   @endif
+
+  <{{ $online ? 'details' : 'div' }} class="alt-pay" @if($online && $transferOpen) open @endif>
+    @if($online)<summary>{{ __('Pay by bank transfer instead') }}</summary>@endif
   <div class="two">
     <div class="card">
       <h2 style="margin-top:0">{{ __('1. Make the transfer') }}</h2>
@@ -94,7 +109,7 @@
       @if(file_exists(public_path('duitnow-qr.png')))
         <p><img src="{{ asset('duitnow-qr.png') }}" alt="{{ __('DuitNow QR code') }}" style="max-width:220px"></p>
       @endif
-      @if($order->expires_at)<p class="muted">{{ __('Please pay before :time.', ['time' => \Illuminate\Support\Carbon::parse($order->expires_at)->format('d M Y, H:i')]) }}</p>@endif
+      @if(!$online && $order->expires_at)<p class="muted">{{ __('Please pay before :time.', ['time' => \Illuminate\Support\Carbon::parse($order->expires_at)->format('d M Y, H:i')]) }}</p>@endif
     </div>
     <div class="card">
       <h2 style="margin-top:0">{{ __('2. Upload your receipt') }}</h2>
@@ -106,10 +121,36 @@
       @if(config('gym.contact_phone'))<p class="muted">{{ __('Need help?') }} {{ config('gym.contact_phone') }}</p>@endif
     </div>
   </div>
-  <form method="post" action="{{ route('orders.cancel', $order->order_no) }}" style="margin-top:16px"
+  </{{ $online ? 'details' : 'div' }}>
+  <form method="post" action="{{ route('orders.cancel', $order->order_no) }}" style="margin-top:24px"
         onsubmit="return confirm('{{ __('Cancel this order?') }}');">@csrf
-    <button class="btn light" type="submit">{{ __('Cancel this order') }}</button>
+    <button class="btn light sm" type="submit">{{ __('Cancel this order') }}</button>
   </form>
+  @push('styles')
+  <style>
+    .pay-online { position:relative; overflow:hidden; border-color:rgba(255,90,31,.55); padding:28px; margin-bottom:18px;
+      background: radial-gradient(520px 260px at 100% 120%, rgba(255,90,31,.28), transparent 65%), var(--surface); }
+    .pay-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .pay-head h2 { margin:0; }
+    .pay-tag { font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#0a0a0a;
+      background:linear-gradient(135deg,var(--orange-hi),var(--orange)); padding:4px 10px; border-radius:999px; }
+    .pay-methods { list-style:none; display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 6px; padding:0; }
+    .pay-methods li { font-size:13px; color:#dcdcd8; border:1px solid #3b3b3b; border-radius:999px; padding:5px 12px; }
+    .pay-amount { font:800 48px/1 var(--display); margin:18px 0 16px; }
+    .pay-amount small { font-size:20px; font-weight:700; color:var(--orange-hi); margin-right:6px; }
+    .pay-btn { width:100%; max-width:360px; padding:16px 24px; font-size:18px; }
+    .pay-note { margin:10px 0 0; font-size:14px; }
+
+    .alt-pay > summary { cursor:pointer; list-style:none; display:inline-flex; align-items:center; gap:8px;
+      color:var(--muted); font-weight:600; padding:8px 0; margin-bottom:6px; }
+    .alt-pay > summary::-webkit-details-marker { display:none; }
+    .alt-pay > summary::after { content:""; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor;
+      transform:rotate(45deg); margin-top:-4px; transition:transform .2s; }
+    .alt-pay[open] > summary::after { transform:rotate(-135deg); margin-top:4px; }
+    .alt-pay > summary:hover { color:#fff; }
+    .alt-pay[open] > summary { margin-bottom:14px; }
+  </style>
+  @endpush
 @endif
 
 @if($receipts->isNotEmpty())
