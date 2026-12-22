@@ -68,6 +68,7 @@
   .stack-card p { margin:0; max-width:36ch; font-size:17px; color:var(--muted); }
   .stack-card.s-orange { color:#0a0a0a; border-color:transparent; background:linear-gradient(150deg,var(--orange-hi),var(--orange-lo)); }
   .stack-card.s-orange p { color:rgba(10,10,10,.78); }
+  .stack-card.s-orange .no { color:#fff; opacity:1; }
   .stack-card.s-light { color:#0a0a0a; border-color:transparent; background:var(--text); }
   .stack-card.s-light p { color:#4a4a47; }
   .stack-card.s-light .no { color:var(--orange); opacity:1; }
@@ -234,7 +235,7 @@
     </div>
     <div class="stack-cards">
       @foreach($services as $i => $svc)
-        <article class="stack-card {{ ['s-orange', '', 's-light'][$i % 3] }}" data-stack-card>
+        <article class="stack-card {{ $i % 2 ? 's-light' : 's-orange' }}" data-stack-card>
           <span class="no">{{ sprintf('%02d', $i + 1) }}</span>
           <div><h3>{{ __($svc[0]) }}</h3><p>{{ __($svc[1]) }}</p></div>
         </article>
