@@ -122,7 +122,8 @@ class CheckoutController extends Controller
         if ($method === 'billplz') {
             return app(BillplzController::class)->goToPayment($orderNo, $user, $gateway);
         }
-        return redirect()->route('orders.show', $orderNo);
+        // tells the order page to open with bank transfer selected (this time only)
+        return redirect()->route('orders.show', $orderNo)->with('pay_choice', 'manual');
     }
 
     private function newOrderNo(): string

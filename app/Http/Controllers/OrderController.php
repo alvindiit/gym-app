@@ -31,7 +31,11 @@ class OrderController extends Controller
         // The plan this order bought (only exists once the gym confirmed the payment).
         $membership = DB::table('memberships')->where('order_id', $order->id)->first();
 
-        return view('orders.show', compact('order', 'rejected', 'receipts', 'membership'));
+        // An online bill was started but not paid: the button says "Continue payment" and reopens it.
+        $openBill = DB::table('payments')
+            ->where('order_id', $order->id)->where('method', 'billplz')->where('status', 'initiated')->exists();
+
+        return view('orders.show', compact('order', 'rejected', 'receipts', 'membership', 'openBill'));
     }
 
     /** A customer can only open receipts of their own orders. */
@@ -83,7 +87,7 @@ class OrderController extends Controller
                 'created_at'   => now(),
             ]);
             DB::table('orders')->where('id', $order->id)
-                ->update(['status' => 'awaiting_verification', 'updated_at' => now()]);
+                ->update(['status' => 'awaiting_verification', 'pay_method' => 'manual', 'updated_at' => now()]);
         });
 
         if ($error) {
