@@ -70,6 +70,16 @@
   @if($rejected)
     <div class="alert err">{{ __('Your last receipt was not accepted: :reason. Please upload a new one.', ['reason' => $rejected->reject_reason]) }}</div>
   @endif
+  @if(config('services.billplz.api_key'))
+    <div class="card" style="margin-bottom:16px">
+      <h2 style="margin-top:0">{{ __('Pay online') }}</h2>
+      <p class="muted">{{ __('FPX online banking, DuitNow QR, e-wallet or card. Your plan is activated as soon as the payment goes through.') }}</p>
+      <form method="post" action="{{ route('orders.pay', $order->order_no) }}">@csrf
+        <button class="btn accent" type="submit">{{ __('Pay RM :amount online', ['amount' => number_format($order->amount_sen / 100, 2)]) }}</button>
+      </form>
+    </div>
+    <p class="muted">{{ __('Or pay by bank transfer and upload your receipt:') }}</p>
+  @endif
   <div class="two">
     <div class="card">
       <h2 style="margin-top:0">{{ __('1. Make the transfer') }}</h2>

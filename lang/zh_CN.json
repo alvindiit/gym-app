@@ -399,5 +399,15 @@
     "Back to :name": "返回 :name",
     "Use session": "使用课数",
     "Show all customers": "显示所有顾客",
-    "Your email is not verified yet.": "您的电邮尚未验证。"
+    "Your email is not verified yet.": "您的电邮尚未验证。",
+    "Pay online": "在线付款",
+    "FPX online banking, DuitNow QR, e-wallet or card. Your plan is activated as soon as the payment goes through.": "FPX 网上银行、DuitNow QR、电子钱包或信用卡。付款成功后，您的配套会立即启用。",
+    "Pay RM :amount online": "在线付款 RM :amount",
+    "Or pay by bank transfer and upload your receipt:": "或者用银行转账付款并上传收据：",
+    "Online (Billplz)": "在线付款（Billplz）",
+    "This order can no longer be paid. Please contact the gym: :phone": "此订单已无法付款。请联系健身房：:phone",
+    "Online payment is not available right now. Please try again later or pay by bank transfer.": "在线付款暂时无法使用。请稍后再试，或使用银行转账。",
+    "We could not check this payment. If you paid, your plan will be activated automatically in a few minutes.": "我们无法核对此付款。如果您已付款，配套会在几分钟内自动启用。",
+    "Payment successful. Your plan is active.": "付款成功，您的配套已启用。",
+    "The payment was not completed. You can try again.": "付款未完成。您可以再试一次。"
 }

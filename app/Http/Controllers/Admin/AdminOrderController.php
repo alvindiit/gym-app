@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\Memberships;
 use App\Support\OrderTerms;
-use App\Support\QrToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -74,27 +74,13 @@ class AdminOrderController extends Controller
                 return;
             }
 
-            $plan = DB::table('plans')->where('id', $order->plan_id)->first();
-            // what the customer bought: the order's own copy, not the plan as it may have been edited since
-            $terms = OrderTerms::of($order, $plan);
             $now = now();
 
             DB::table('payments')->where('id', $payment->id)->update([
                 'status' => 'confirmed', 'confirmed_by' => $admin->id, 'confirmed_at' => $now,
             ]);
-            DB::table('orders')->where('id', $id)->update(['status' => 'paid', 'updated_at' => $now]);
-
-            // memberships.order_id is UNIQUE, so one order can never create two memberships.
-            DB::table('memberships')->insert([
-                'user_id'        => $order->user_id,
-                'order_id'       => $id,
-                'plan_id'        => $plan->id,
-                'sessions_total' => $terms['sessions'],
-                'sessions_used'  => 0,
-                'starts_at'      => $now,
-                'expires_at'     => $terms['valid_days'] ? $now->copy()->addDays($terms['valid_days']) : null,
-                'qr_token'       => QrToken::unique(),
-            ]);
+            DB::table('orders')->where('id', $id)->update(['status' => 'paid', 'pay_method' => 'manual', 'updated_at' => $now]);
+            Memberships::activate($order, $now);
 
             DB::table('audit_log')->insert([
                 'actor_id' => $admin->id, 'action' => 'order_confirmed', 'order_id' => $id,
