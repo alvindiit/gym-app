@@ -72,10 +72,12 @@
   @endif
   @php
     $online = (bool) config('services.billplz.api_key');
-    // bank transfer starts open when it is the only way, the customer chose it at checkout, or is already using it
-    $transferOpen = !$online || $order->pay_method === 'manual' || $rejected || $errors->has('receipt');
+    // Bank transfer view: it is the only way, the customer chose it at checkout, or is already using it.
+    // Otherwise the online view, with bank transfer folded away underneath.
+    $transfer = !$online || $order->pay_method === 'manual' || $rejected || $errors->has('receipt');
+    $deadline = $order->expires_at ? \Illuminate\Support\Carbon::parse($order->expires_at)->format('d M Y, H:i') : null;
   @endphp
-  @if($online)
+  @if(!$transfer)
     <div class="card pay-online">
       <div class="pay-head">
         <h2>{{ __('Pay online') }}</h2>
@@ -89,12 +91,12 @@
         <button class="btn pay-btn" type="submit">{{ __('Pay now') }}</button>
       </form>
       <p class="muted pay-note">{{ __('Your plan is activated as soon as the payment goes through. Secure payment by Billplz.') }}</p>
-      @if($order->expires_at)<p class="muted pay-note">{{ __('Please pay before :time.', ['time' => \Illuminate\Support\Carbon::parse($order->expires_at)->format('d M Y, H:i')]) }}</p>@endif
+      @if($deadline)<p class="muted pay-note">{{ __('Please pay before :time.', ['time' => $deadline]) }}</p>@endif
     </div>
   @endif
 
-  <{{ $online ? 'details' : 'div' }} class="alt-pay" @if($online && $transferOpen) open @endif>
-    @if($online)<summary>{{ __('Pay by bank transfer instead') }}</summary>@endif
+  <{{ $transfer ? 'div' : 'details' }} class="alt-pay">
+    @if(!$transfer)<summary>{{ __('Pay by bank transfer instead') }}</summary>@endif
   <div class="two">
     <div class="card">
       <h2 style="margin-top:0">{{ __('1. Make the transfer') }}</h2>
@@ -109,7 +111,7 @@
       @if(file_exists(public_path('duitnow-qr.png')))
         <p><img src="{{ asset('duitnow-qr.png') }}" alt="{{ __('DuitNow QR code') }}" style="max-width:220px"></p>
       @endif
-      @if(!$online && $order->expires_at)<p class="muted">{{ __('Please pay before :time.', ['time' => \Illuminate\Support\Carbon::parse($order->expires_at)->format('d M Y, H:i')]) }}</p>@endif
+      @if($transfer && $deadline)<p class="muted">{{ __('Please pay before :time.', ['time' => $deadline]) }}</p>@endif
     </div>
     <div class="card">
       <h2 style="margin-top:0">{{ __('2. Upload your receipt') }}</h2>
@@ -121,7 +123,14 @@
       @if(config('gym.contact_phone'))<p class="muted">{{ __('Need help?') }} {{ config('gym.contact_phone') }}</p>@endif
     </div>
   </div>
-  </{{ $online ? 'details' : 'div' }}>
+  </{{ $transfer ? 'div' : 'details' }}>
+  @if($transfer && $online)
+    {{-- changed their mind: Billplz page straight away (the order switches to online) --}}
+    <form method="post" action="{{ route('orders.pay', $order->order_no) }}" class="switch-pay">@csrf
+      <span class="muted">{{ __('Prefer to pay online with FPX, DuitNow QR, e-wallet or card?') }}</span>
+      <button class="btn light sm" type="submit">{{ __('Pay online instead') }}</button>
+    </form>
+  @endif
   <form method="post" action="{{ route('orders.cancel', $order->order_no) }}" style="margin-top:24px"
         onsubmit="return confirm('{{ __('Cancel this order?') }}');">@csrf
     <button class="btn light sm" type="submit">{{ __('Cancel this order') }}</button>
@@ -149,6 +158,7 @@
     .alt-pay[open] > summary::after { transform:rotate(-135deg); margin-top:4px; }
     .alt-pay > summary:hover { color:#fff; }
     .alt-pay[open] > summary { margin-bottom:14px; }
+    .switch-pay { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:18px; }
   </style>
   @endpush
 @endif
