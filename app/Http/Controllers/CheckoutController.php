@@ -16,7 +16,9 @@ class CheckoutController extends Controller
 {
     private function selectedPlan()
     {
-        $id = session('plan_id');
+        // The session forgets the plan once an order is placed; the checkout form also carries it,
+        // so going Back and submitting again (e.g. switching to bank transfer) still works.
+        $id = session('plan_id') ?? request()->integer('plan_id') ?: null;
         if (!$id) {
             return null;
         }

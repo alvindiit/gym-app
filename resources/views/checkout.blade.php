@@ -32,6 +32,7 @@
     <div class="alert info">{{ __('Your email is not verified yet. You can still place your order.') }} <a href="{{ route('verify.show') }}">{{ __('Enter your code') }}</a> {{ __('to unlock your account page.') }}</div>
   @endif
   <form method="post" action="{{ route('checkout.order') }}">@csrf
+    <input type="hidden" name="plan_id" value="{{ $plan->id }}">
     @if(config('services.billplz.api_key'))
       <h2>{{ __('How do you want to pay?') }}</h2>
       <div class="pay-choice">
