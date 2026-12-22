@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);
+        // Billplz's server cannot send a CSRF token; the callback is protected by its X Signature instead.
+        $middleware->preventRequestForgery(except: [
+            'payments/billplz/callback',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

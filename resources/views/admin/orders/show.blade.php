@@ -37,6 +37,7 @@
 @forelse($payments as $p)
   <div class="card receipt" style="margin-bottom:12px">
     <span class="badge {{ $p->status }}">{{ __(ucfirst($p->status)) }}</span>
+    @if($p->method === 'billplz')<span class="muted">{{ __('Online (Billplz)') }} {{ $p->gateway_ref }}</span>@endif
     <span class="muted">{{ __('uploaded :time', ['time' => \Illuminate\Support\Carbon::parse($p->created_at)->format('d M Y, H:i')]) }}</span>
     @if($p->reject_reason)<div>{{ __('Reason:') }} {{ $p->reject_reason }}</div>@endif
     @if($p->receipt_path)

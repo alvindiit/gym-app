@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AdminPlanController;
 use App\Http\Controllers\Admin\AdminScanController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BillplzController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
@@ -32,6 +33,10 @@ Route::post('/plans/{id}/select', [PlanController::class, 'select'])->whereNumbe
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
 Route::post('/checkout/register', [CheckoutController::class, 'register'])->middleware('throttle:10,1')->name('checkout.register');
 
+// Billplz: the customer's browser coming back, and Billplz's server confirming (no login, no CSRF; both signed)
+Route::get('/payments/billplz/return', [BillplzController::class, 'returned'])->name('payments.billplz.return');
+Route::post('/payments/billplz/callback', [BillplzController::class, 'callback'])->name('payments.billplz.callback');
+
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.submit');
 Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
@@ -46,6 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{orderNo}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{orderNo}/receipt', [OrderController::class, 'uploadReceipt'])->name('orders.receipt');
     Route::get('/orders/{orderNo}/receipt/{paymentId}', [OrderController::class, 'viewReceipt'])->whereNumber('paymentId')->name('orders.receipt.view');
+    Route::post('/orders/{orderNo}/pay', [BillplzController::class, 'start'])->middleware('throttle:10,1')->name('orders.pay');
     Route::post('/orders/{orderNo}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 
     Route::get('/account', [AccountController::class, 'index'])->name('account');

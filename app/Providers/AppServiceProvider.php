@@ -11,7 +11,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Controllers ask for PaymentGateway; this decides which gateway they get.
+        $this->app->bind(\App\Payments\PaymentGateway::class, fn () => new \App\Payments\BillplzGateway(config('services.billplz')));
     }
 
     /**
