@@ -27,6 +27,38 @@ class AccountController extends Controller
         return view('account', compact('user', 'orders'));
     }
 
+    /**
+     * Payment history: every payment this customer made (online or bank transfer).
+     * Online payments that were started but never paid ('initiated') are not payments, so they are left out.
+     */
+    public function payments(Request $r)
+    {
+        $user = $r->user();
+        $perPage = 50;
+        $page = max(1, (int) $r->query('page', 1));
+
+        // only rows for THIS customer's orders
+        $base = DB::table('payments as pay')
+            ->join('orders as o', 'o.id', '=', 'pay.order_id')
+            ->where('o.user_id', $user->id)
+            ->where('pay.status', '!=', 'initiated');
+
+        $total = (clone $base)->count();
+        $paidSen = (clone $base)->where('pay.status', 'confirmed')->sum('pay.amount_sen');
+
+        $rows = (clone $base)
+            ->join('plans as p', 'p.id', '=', 'o.plan_id')
+            ->orderByDesc('pay.id')
+            ->offset(($page - 1) * $perPage)->limit($perPage)
+            ->select('pay.method', 'pay.status', 'pay.amount_sen', 'pay.gateway_ref', 'pay.reject_reason',
+                'pay.created_at', 'pay.confirmed_at', 'o.order_no', 'p.name as plan_name')
+            ->get();
+
+        $pages = max(1, (int) ceil($total / $perPage));
+
+        return view('account-payments', compact('rows', 'total', 'paidSen', 'page', 'pages'));
+    }
+
     /** Session history: every time the gym used one of this customer's sessions. */
     public function history(Request $r)
     {

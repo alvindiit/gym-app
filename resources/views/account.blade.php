@@ -12,7 +12,10 @@
 
 <div class="orders-head">
   <h2>{{ __('My orders') }}</h2>
-  <a class="btn sm light" href="{{ route('account.history') }}">{{ __('Session history') }}</a>
+  <div>
+    <a class="btn sm light" href="{{ route('account.payments') }}">{{ __('Payment history') }}</a>
+    <a class="btn sm light" href="{{ route('account.history') }}">{{ __('Session history') }}</a>
+  </div>
 </div>
 @push('styles')
 <style>

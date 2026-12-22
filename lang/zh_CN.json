@@ -409,5 +409,13 @@
     "Online payment is not available right now. Please try again later or pay by bank transfer.": "在线付款暂时无法使用。请稍后再试，或使用银行转账。",
     "We could not check this payment. If you paid, your plan will be activated automatically in a few minutes.": "我们无法核对此付款。如果您已付款，配套会在几分钟内自动启用。",
     "Payment successful. Your plan is active.": "付款成功，您的配套已启用。",
-    "The payment was not completed. You can try again.": "付款未完成。您可以再试一次。"
+    "The payment was not completed. You can try again.": "付款未完成。您可以再试一次。",
+    "Payment history": "付款记录",
+    "All your payments to the gym. Total paid: RM :amount": "您给健身房的所有付款。已付总额：RM :amount",
+    "Date": "日期",
+    "Method": "付款方式",
+    "Online": "在线付款",
+    "Bank transfer": "银行转账",
+    "Ref:": "参考号：",
+    "No payments yet.": "还没有付款记录。"
 }

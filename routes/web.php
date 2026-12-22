@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/account', [AccountController::class, 'index'])->name('account');
     Route::get('/account/history', [AccountController::class, 'history'])->name('account.history');
+    Route::get('/account/payments', [AccountController::class, 'payments'])->name('account.payments');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1')->name('profile.password');
