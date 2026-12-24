@@ -8,6 +8,7 @@
     <a href="{{ route('admin.orders.index') }}" class="{{ request()->routeIs('admin.orders.*') ? 'on' : '' }}">{{ __('Orders') }}</a>
     <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'on' : '' }}">{{ __('Customers') }}</a>
     <a href="{{ route('admin.plans.index') }}" class="{{ request()->routeIs('admin.plans.*') ? 'on' : '' }}">{{ __('Plans') }}</a>
+    <a href="{{ route('admin.classes.index') }}" class="{{ request()->routeIs('admin.classes.*') ? 'on' : '' }}">{{ __('Classes') }}</a>
   </nav>
   <div class="admin-main">
     @yield('admin')

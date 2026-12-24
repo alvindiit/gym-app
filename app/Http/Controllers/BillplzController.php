@@ -133,6 +133,8 @@ class BillplzController extends Controller
             $order = DB::table('orders')->where('id', $found->order_id)->lockForUpdate()->first();
             $payment = DB::table('payments')->where('id', $found->id)->lockForUpdate()->first();
 
+            // Billplz does not know our DB state: it sends the callback even after the return already settled it.
+            // This check is what stops the second message (return or callback) from updating twice.
             if ($payment->status === 'confirmed') {
                 return $order->order_no;                     // already done by the other message
             }

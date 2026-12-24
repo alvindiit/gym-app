@@ -40,7 +40,7 @@
   /* ---- round sticker with spinning text ---- */
   .sticker { position:absolute; z-index:6; width:clamp(112px,12vw,156px); aspect-ratio:1; transform:rotate(-12deg); pointer-events:none; }
   .sticker-in { position:relative; width:100%; height:100%; border-radius:50%; display:grid; place-items:center; color:#0a0a0a;
-    background:linear-gradient(150deg,var(--orange-hi),var(--orange)); box-shadow:0 18px 44px rgba(255,90,31,.38); }
+    background:linear-gradient(150deg,var(--pink-hi),var(--pink)); box-shadow:0 18px 44px rgba(255,31,122,.38); }
   .sticker .ring { position:absolute; inset:0; width:100%; height:100%; animation:stickerSpin 18s linear infinite; }
   .sticker .ring text { font:700 14px var(--body); letter-spacing:.18em; fill:#0a0a0a; }
   .sticker .core { text-align:center; line-height:1; max-width:62%; }
@@ -55,12 +55,12 @@
   /* ---- big text bands that move sideways as you scroll ---- */
   .marquee { position:relative; width:100vw; margin-left:calc(50% - 50vw); padding:38px 0; overflow:hidden; }
   .mq-row { display:flex; width:110%; margin-left:-5%; white-space:nowrap; padding:14px 0; }
-  .mq-row.a { position:relative; z-index:2; background:var(--orange); color:#0a0a0a; transform:rotate(-2deg); box-shadow:0 20px 50px rgba(0,0,0,.45); }
+  .mq-row.a { position:relative; z-index:2; background:var(--pink); color:#0a0a0a; transform:rotate(-2deg); box-shadow:0 20px 50px rgba(0,0,0,.45); }
   .mq-row.b { margin-top:-8px; color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.3); transform:rotate(1.6deg); }
   .mq-track { display:flex; flex:none; align-items:center; will-change:transform; }
   .mq-item { display:inline-flex; align-items:center; gap:42px; padding:0 21px; font:800 clamp(34px,5.4vw,68px)/1 var(--display); letter-spacing:.01em; text-transform:uppercase; }
   .mq-item::after { content:""; flex:none; width:14px; height:.6em; border-radius:2px; transform:skewX(-14deg); background:currentColor; }
-  .mq-row.b .mq-item::after { background:var(--orange); }
+  .mq-row.b .mq-item::after { background:var(--pink); }
 
   /* Chinese headlines need a little more line spacing than the condensed Latin font */
   html[lang="zh-CN"] [data-hero] h1, html[lang="zh-CN"] .sec h2 { line-height:1.08 !important; }

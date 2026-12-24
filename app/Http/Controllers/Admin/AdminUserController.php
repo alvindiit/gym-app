@@ -61,10 +61,16 @@ class AdminUserController extends Controller
         return view('admin.users.index', compact('users', 'q', 'filter', 'page', 'pages', 'total', 'counts'));
     }
 
-    public function show(int $id)
+    /** Tabs on the customer page; the first one opens by default. */
+    public const TABS = ['overview', 'plans', 'classes', 'orders', 'settings'];
+
+    /** One customer: a summary at the top, then one tab at a time (?tab=classes). */
+    public function show(Request $r, int $id)
     {
         $user = DB::table('users')->where('id', $id)->first();
         abort_if(!$user, 404);
+        $tab = in_array($r->query('tab'), self::TABS, true) ? $r->query('tab') : 'overview';
+        $now = now();
 
         $orders = DB::table('orders as o')
             ->join('plans as p', 'p.id', '=', 'o.plan_id')
@@ -74,9 +80,40 @@ class AdminUserController extends Controller
         $memberships = DB::table('memberships as m')
             ->join('plans as p', 'p.id', '=', 'm.plan_id')
             ->where('m.user_id', $id)->orderByDesc('m.id')
-            ->select('m.*', 'p.name as plan_name')->get();
+            ->select('m.*', 'p.name as plan_name', 'p.max_share')->get();
+        foreach ($memberships as $m) {
+            $m->left = $m->sessions_total - $m->sessions_used;
+            $m->expired = $m->expires_at && $now->greaterThan($m->expires_at);
+            $m->usable = $m->left > 0 && !$m->expired;
+        }
 
-        return view('admin.users.show', compact('user', 'orders', 'memberships'));
+        // class bookings: coming up first, then the last ones that are over or cancelled
+        $bookings = fn () => DB::table('bookings as b')
+            ->join('class_slots as s', 's.id', '=', 'b.slot_id')
+            ->join('classes as c', 'c.id', '=', 's.class_id')
+            ->leftJoin('users as x', 'x.id', '=', 'b.cancelled_by')
+            ->where('b.user_id', $id)
+            ->select('b.*', 's.starts_at', 's.ends_at', 'c.name as class_name', 'c.coach', 'x.name as cancelled_by_name');
+        $upcoming = $bookings()->where('b.status', 'booked')->where('s.ends_at', '>', $now)->orderBy('s.starts_at')->get();
+        $pastBookings = $bookings()->where(fn ($q) => $q->where('b.status', '!=', 'booked')->orWhere('s.ends_at', '<=', $now))
+            ->orderByDesc('s.starts_at')->limit(20)->get();
+
+        // the latest changes to this customer's sessions (used, booked, cancelled, adjusted)
+        $activity = DB::table('audit_log as a')
+            ->join('orders as o', 'o.id', '=', 'a.order_id')
+            ->join('plans as p', 'p.id', '=', 'o.plan_id')
+            ->leftJoin('users as s', 's.id', '=', 'a.actor_id')
+            ->where('o.user_id', $id)->whereIn('a.action', AdminScanController::SESSION_ACTIONS)
+            ->orderByDesc('a.id')->limit(15)
+            ->select('a.created_at', 'a.action', 'a.note', 'p.name as plan_name', 's.name as staff_name')->get();
+
+        $summary = [
+            'sessions_left' => (int) $memberships->where('usable', true)->sum('left'),
+            'upcoming'      => $upcoming->count(),
+            'to_confirm'    => $orders->where('status', 'awaiting_verification')->count(),
+        ];
+
+        return view('admin.users.show', compact('user', 'tab', 'orders', 'memberships', 'upcoming', 'pastBookings', 'activity', 'summary'));
     }
 
     public function block(Request $r, int $id)

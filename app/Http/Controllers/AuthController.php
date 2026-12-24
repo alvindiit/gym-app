@@ -37,6 +37,11 @@ class AuthController extends Controller
         if (session('plan_id')) {
             return redirect()->route('checkout');
         }
+        // came from "Log in to book" on the classes page: go back there
+        $intended = (string) session('url.intended', '');
+        if (str_starts_with($intended, route('classes'))) {
+            return redirect()->intended(route('account'));
+        }
         return redirect()->route('account');
     }
 

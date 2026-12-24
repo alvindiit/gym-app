@@ -31,13 +31,13 @@
   .pay-opt-box::before { content:""; position:absolute; left:18px; top:19px; width:18px; height:18px; border-radius:50%;
     border:2px solid #555; box-sizing:border-box; transition:border .15s; }
   .pay-opt:hover .pay-opt-box { border-color:#555; }
-  .pay-opt input:checked + .pay-opt-box { border-color:var(--orange);
-    background: radial-gradient(420px 180px at 100% 120%, rgba(255,90,31,.18), transparent 65%), var(--surface); }
-  .pay-opt input:checked + .pay-opt-box::before { border:6px solid var(--orange); }
-  .pay-opt input:focus-visible + .pay-opt-box { outline:2px solid var(--orange-hi); outline-offset:2px; }
+  .pay-opt input:checked + .pay-opt-box { border-color:var(--pink);
+    background: radial-gradient(420px 180px at 100% 120%, rgba(255,31,122,.18), transparent 65%), var(--surface); }
+  .pay-opt input:checked + .pay-opt-box::before { border:6px solid var(--pink); }
+  .pay-opt input:focus-visible + .pay-opt-box { outline:2px solid var(--pink-hi); outline-offset:2px; }
   .pay-opt-title { font-weight:700; font-size:17px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:var(--text); }
   .pay-tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#0a0a0a;
-    background:linear-gradient(135deg,var(--orange-hi),var(--orange)); padding:3px 9px; border-radius:999px; }
+    background:linear-gradient(135deg,var(--pink-hi),var(--pink)); padding:3px 9px; border-radius:999px; }
 </style>
 @endpush
 @endonce
