@@ -3,7 +3,7 @@
 @section('admin')
 @php $keep = $customer ? ['user' => $customer->id] : []; @endphp
 @if($customer)
-  <p><a href="{{ route('admin.users.show', $customer->id) }}">&larr; {{ __('Back to :name', ['name' => $customer->name]) }}</a></p>
+  <p><a href="{{ route('admin.users.show', [$customer->id, 'tab' => 'plans']) }}">&larr; {{ __('Back to :name', ['name' => $customer->name]) }}</a></p>
   <h1>{{ __('Scan history') }}: {{ $customer->name }}</h1>
   <p class="muted">
     {{ __('Today: :today sessions used · All time: :total', ['today' => $today, 'total' => $total]) }}
@@ -25,11 +25,16 @@
   <p class="muted">{{ __(':count results for ":q"', ['count' => $found, 'q' => $q]) }}</p>
 @endif
 
+@php
+  $actionText = ['session_used' => __('1 session used'), 'session_adjusted' => __('Adjusted by hand'),
+    'class_booked' => __('Class booked'), 'class_cancelled' => __('Class cancelled')];
+@endphp
 <div class="scroll"><table>
-  <tr><th>{{ __('Time') }}</th><th>{{ __('Customer') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Code') }}</th><th>{{ __('Order') }}</th><th>{{ __('Sessions left') }}</th><th>{{ __('By') }}</th></tr>
+  <tr><th>{{ __('Time') }}</th><th>{{ __('What') }}</th><th>{{ __('Customer') }}</th><th>{{ __('Plan') }}</th><th>{{ __('Code') }}</th><th>{{ __('Order') }}</th><th>{{ __('Sessions left') }}</th><th>{{ __('By') }}</th></tr>
   @forelse($rows as $row)
     <tr>
       <td>{{ \Illuminate\Support\Carbon::parse($row->created_at)->format('d M Y, H:i') }}</td>
+      <td>{{ $actionText[$row->action] ?? $row->action }}@if($row->action !== 'session_used')<br><span class="muted" style="font-size:.85em">{{ preg_replace('/\.? ?Sessions left: \d+\.?/', '', (string) $row->note) }}</span>@endif</td>
       <td>
         <a href="{{ route('admin.users.show', $row->customer_id) }}">{{ $row->customer_name }}</a><br>
         <span class="muted" style="font-size:.85em">{{ $row->phone }} &middot; {{ $row->email }}</span>
@@ -40,11 +45,11 @@
       </td>
       <td><a href="{{ route('admin.orders.show', $row->order_id) }}">{{ $row->order_no }}</a></td>
       {{-- the note was saved as "Sessions left: 3" at the moment the button was pressed --}}
-      <td>{{ preg_match('/(\d+)/', (string) $row->note, $n) ? $n[1] : '-' }}</td>
+      <td>{{ preg_match('/Sessions left: (\d+)/', (string) $row->note, $n) ? $n[1] : '-' }}</td>
       <td>{{ $row->staff_name ?? '-' }}</td>
     </tr>
   @empty
-    <tr><td colspan="7" class="muted">{{ $q !== '' ? __('Nothing found.') : __('No sessions used yet.') }}</td></tr>
+    <tr><td colspan="8" class="muted">{{ $q !== '' ? __('Nothing found.') : __('No sessions used yet.') }}</td></tr>
   @endforelse
 </table></div>
 

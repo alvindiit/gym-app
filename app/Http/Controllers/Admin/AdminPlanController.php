@@ -77,6 +77,8 @@ class AdminPlanController extends Controller
             'sessions' => 'required|integer|min:1|max:1000',
             'valid_days' => 'nullable|integer|min:1|max:3650',
             'sort_order' => 'nullable|integer|min:-1000|max:1000',
+            // total people per booking, the owner included (2 = owner + 1 friend)
+            'total_person' => 'exclude_unless:can_share,1|required|integer|min:2|max:21',
         ];
         if ($saleReady) {
             $rules['sell_from'] = 'nullable|date_format:Y-m-d';
@@ -86,7 +88,7 @@ class AdminPlanController extends Controller
             'sell_until.after_or_equal' => __('The stop selling date must be on or after the start selling date.'),
         ], [
             'price' => __('price'), 'sell_from' => __('start selling date'), 'sell_until' => __('stop selling date'),
-            'sessions' => __('sessions'), 'valid_days' => __('validity'), 'sort_order' => __('position'),
+            'sessions' => __('sessions'), 'valid_days' => __('validity'), 'sort_order' => __('position'), 'total_person' => __('total person'),
         ]);
 
         $data = [
@@ -97,6 +99,8 @@ class AdminPlanController extends Controller
             'valid_days' => isset($v['valid_days']) ? (int) $v['valid_days'] : null,
             'is_active' => $r->boolean('is_active') ? 1 : 0,
             'sort_order' => (int) ($v['sort_order'] ?? 0),
+            // stored as friends: 0 = only the owner; "total person" 3 = owner + 2 friends = 2
+            'max_share' => $r->boolean('can_share') ? (int) $v['total_person'] - 1 : 0,
         ];
         if ($saleReady) {
             $data['sell_from'] = $v['sell_from'] ?? null;

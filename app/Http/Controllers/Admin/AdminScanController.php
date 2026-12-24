@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\DB;
  */
 class AdminScanController extends Controller
 {
+    /** audit_log actions that change a membership's sessions */
+    public const SESSION_ACTIONS = ['session_used', 'session_adjusted', 'class_booked', 'class_cancelled'];
+
     /** The scan page: camera + a box to type the code. */
     public function index()
     {
@@ -31,7 +34,7 @@ class AdminScanController extends Controller
             ->join('orders as o', 'o.id', '=', 'a.order_id')
             ->join('users as c', 'c.id', '=', 'o.user_id')          // c = the customer
             ->leftJoin('memberships as m', 'm.order_id', '=', 'o.id')  // m = the plan, for its QR code
-            ->where('a.action', 'session_used');
+            ->whereIn('a.action', self::SESSION_ACTIONS);
 
         // ?user=2 → only this customer's history (opened from their customer page)
         $customer = null;
@@ -42,8 +45,8 @@ class AdminScanController extends Controller
         }
 
         // the totals at the top are before the search (for this customer only, if one is chosen)
-        $total = (clone $base)->count();
-        $today = (clone $base)->where('a.created_at', '>=', now()->startOfDay())->count();
+        $total = (clone $base)->where('a.action', 'session_used')->count();   // the totals count gym visits only
+        $today = (clone $base)->where('a.action', 'session_used')->where('a.created_at', '>=', now()->startOfDay())->count();
 
         // search: customer name, email, phone, or the QR code under the QR picture
         if ($q !== '') {
@@ -61,7 +64,7 @@ class AdminScanController extends Controller
             ->leftJoin('users as s', 's.id', '=', 'a.actor_id')     // s = the staff who pressed the button
             ->orderByDesc('a.id')
             ->offset(($page - 1) * $perPage)->limit($perPage)
-            ->select('a.created_at', 'a.note', 'o.id as order_id', 'o.order_no',
+            ->select('a.created_at', 'a.action', 'a.note', 'o.id as order_id', 'o.order_no',
                 'c.id as customer_id', 'c.name as customer_name', 'c.email', 'c.phone', 'p.name as plan_name',
                 'm.qr_token', 's.name as staff_name')
             ->get();
@@ -99,14 +102,38 @@ class AdminScanController extends Controller
                 ->with('error', __('No plan found for code :code.', ['code' => $token]));
         }
 
-        // the last few times a session was used, so staff can spot a double scan
+        // the last few changes to the sessions, so staff can spot a double scan
         $recent = DB::table('audit_log as a')
             ->leftJoin('users as u', 'u.id', '=', 'a.actor_id')
-            ->where('a.action', 'session_used')->where('a.order_id', $m->order_id)
-            ->orderByDesc('a.id')->limit(5)
-            ->select('a.created_at', 'a.note', 'u.name as admin_name')->get();
+            ->whereIn('a.action', self::SESSION_ACTIONS)->where('a.order_id', $m->order_id)
+            ->orderByDesc('a.id')->limit(6)
+            ->select('a.created_at', 'a.action', 'a.note', 'u.name as admin_name')->get();
 
-        return view('admin.scan.show', ['m' => $m, 'problem' => $this->problem($m), 'recent' => $recent, 'from' => $from]);
+        // classes this customer booked for today: those sessions are already used, do not use another one
+        $bookedToday = DB::table('bookings as b')
+            ->join('class_slots as s', 's.id', '=', 'b.slot_id')
+            ->join('classes as c', 'c.id', '=', 's.class_id')
+            ->where('b.user_id', $m->user_id)->where('b.status', 'booked')
+            ->whereBetween('s.starts_at', [now()->startOfDay(), now()->endOfDay()])
+            ->orderBy('s.starts_at')
+            ->select('b.seats', 'b.friend_names', 'b.membership_id', 's.id as slot_id', 's.starts_at', 's.ends_at', 'c.name as class_name')
+            ->get();
+
+        // every class this customer booked that is not over yet (past classes are not shown here)
+        $pending = DB::table('bookings as b')
+            ->join('class_slots as s', 's.id', '=', 'b.slot_id')
+            ->join('classes as c', 'c.id', '=', 's.class_id')
+            ->join('memberships as bm', 'bm.id', '=', 'b.membership_id')
+            ->join('plans as p', 'p.id', '=', 'bm.plan_id')
+            ->where('b.user_id', $m->user_id)->where('b.status', 'booked')
+            ->where('s.ends_at', '>', now())
+            ->orderBy('s.starts_at')
+            ->select('b.seats', 'b.friend_names', 'b.membership_id', 's.id as slot_id', 's.starts_at', 's.ends_at',
+                'c.name as class_name', 'c.coach', 'p.name as plan_name')
+            ->get();
+
+        return view('admin.scan.show', ['m' => $m, 'problem' => $this->problem($m), 'recent' => $recent, 'from' => $from,
+            'bookedToday' => $bookedToday, 'pending' => $pending]);
     }
 
     /** Use 1 session. */
@@ -149,7 +176,7 @@ class AdminScanController extends Controller
 
         // opened from the customer page: go back there; otherwise back to the scan page for the next customer
         if ($from === 'user') {
-            return redirect()->route('admin.users.show', $m->user_id)->with('notice', $notice);
+            return redirect()->route('admin.users.show', [$m->user_id, 'tab' => 'plans'])->with('notice', $notice);
         }
         return redirect()->route('admin.scan.index')->with('notice', $notice);
     }

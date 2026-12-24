@@ -10,6 +10,57 @@
   <div class="alert info">{{ __('Your email is not verified yet.') }} <a href="{{ route('verify.show') }}">{{ __('Enter your code') }}</a>{{ __('.') }}</div>
 @endif
 
+@php
+  use Illuminate\Support\Carbon;
+  $bookingText = ['cancelled' => __('Cancelled by you, sessions returned'), 'slot_cancelled' => __('Cancelled by the gym, sessions returned')];
+@endphp
+<div class="orders-head">
+  <h2>{{ __('My classes') }}</h2>
+  <a class="btn sm" href="{{ route('classes') }}">{{ __('Book a class') }}</a>
+</div>
+@forelse($upcoming as $b)
+  @php
+    $start = Carbon::parse($b->starts_at);
+    $canCancel = \App\Support\ClassBooking::canCancel($b, $b);
+  @endphp
+  <div class="card booking-row">
+    <div class="booking-date"><b>{{ $start->format('d') }}</b><span>{{ $start->translatedFormat('M') }}</span></div>
+    <div class="booking-info">
+      <strong>{{ $b->class_name }}</strong>@if($b->coach) <span class="muted">&middot; {{ $b->coach }}</span>@endif<br>
+      <span>{{ $start->translatedFormat('l') }}, {{ $start->format('g:i A') }} - {{ Carbon::parse($b->ends_at)->format('g:i A') }}</span><br>
+      <span class="muted">{{ trans_choice(':count person|:count people', $b->seats) }}@if($b->friend_names) ({{ $b->friend_names }})@endif
+        &middot; {{ trans_choice(':count session used|:count sessions used', $b->seats) }}</span>
+    </div>
+    <div>
+      @if($start->isPast())
+        <span class="badge paid">{{ __('Now') }}</span>
+      @elseif($canCancel)
+        <form method="post" action="{{ route('bookings.cancel', $b->id) }}" onsubmit="return confirm('{{ __('Cancel this booking? Your sessions will be returned.') }}');">@csrf
+          <button class="btn sm light" type="submit">{{ __('Cancel booking') }}</button>
+        </form>
+        <span class="muted booking-hint">{{ __('Free to cancel until :time', ['time' => $start->copy()->subHours(\App\Support\ClassBooking::CANCEL_HOURS)->format('d M, g:i A')]) }}</span>
+      @else
+        <span class="badge pending">{{ __('Booked') }}</span>
+        <span class="muted booking-hint">{{ __('Can no longer be cancelled') }}</span>
+      @endif
+    </div>
+  </div>
+@empty
+  <p class="muted">{{ __('No upcoming classes.') }} <a href="{{ route('classes') }}">{{ __('See the class calendar') }}</a>{{ __('.') }}</p>
+@endforelse
+@if($pastBookings->count())
+  <details class="past-bookings">
+    <summary class="muted">{{ __('Past and cancelled classes') }}</summary>
+    @foreach($pastBookings as $b)
+      @php $start = Carbon::parse($b->starts_at); @endphp
+      <p class="muted" style="margin:6px 0">
+        {{ $start->format('d M Y, g:i A') }} &middot; {{ $b->class_name }} &middot; {{ trans_choice(':count person|:count people', $b->seats) }}
+        &middot; {{ $bookingText[$b->status] ?? __('Done') }}
+      </p>
+    @endforeach
+  </details>
+@endif
+
 <div class="orders-head">
   <h2>{{ __('My orders') }}</h2>
   <div>
@@ -20,6 +71,18 @@
 @push('styles')
 <style>
   .orders-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .booking-row { display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:center; margin-bottom:12px; padding:16px 20px; }
+  .booking-row > div:last-child { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; }
+  .booking-date { width:64px; text-align:center; padding:8px 0; border-radius:12px; background:linear-gradient(150deg,var(--orange-hi),var(--orange)); color:#0a0a0a; }
+  .booking-date b { display:block; font:800 30px/1 var(--display); }
+  .booking-date span { font-size:13px; font-weight:700; text-transform:uppercase; }
+  .booking-hint { font-size:13px; }
+  .past-bookings { margin:6px 0 10px; }
+  .past-bookings summary { cursor:pointer; }
+  @media (max-width:640px) {
+    .booking-row { grid-template-columns:auto 1fr; }
+    .booking-row > div:last-child { grid-column:1 / -1; align-items:flex-start; text-align:left; }
+  }
 </style>
 @endpush
 <div class="scroll"><table>

@@ -35,6 +35,33 @@
     <label for="valid_days">{{ __('Valid for (days after payment is confirmed)') }}</label>
     <input id="valid_days" name="valid_days" type="number" min="1" max="3650" step="1" value="{{ old('valid_days', $plan->valid_days ?? '') }}" placeholder="{{ __('Leave empty for no expiry') }}">
 
+    {{-- Sharing: off = only the owner; on = up to "total person" people, the owner included (each person uses 1 session).
+         The database keeps the number of friends (max_share = total person - 1). --}}
+    @php
+      $shareNow = (int) ($plan->max_share ?? 0);
+      $shareOn = old('name') !== null ? (bool) old('can_share') : $shareNow > 0;
+      $shareCount = old('total_person', $shareNow > 0 ? $shareNow + 1 : 2);
+    @endphp
+    <div class="share-box">
+      <label class="switch" style="margin-top:18px">
+        <input type="checkbox" name="can_share" value="1" id="can_share" @checked($shareOn)>
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text" style="font-size:16px;font-weight:600"><span class="on-text">{{ __('Can bring friends') }}</span><span class="off-text">{{ __('Only the owner (no friends)') }}</span></span>
+      </label>
+      <div id="share-more" @unless($shareOn) hidden @endunless>
+        <label for="total_person">{{ __('Total person') }}</label>
+        <input id="total_person" name="total_person" type="number" min="2" max="21" step="1" value="{{ $shareCount }}">
+        <p class="muted" style="margin:6px 0 0">{{ __('When booking a class, the customer chooses how many people are coming (themselves + friends). Each person uses 1 session.') }}</p>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var on = document.getElementById('can_share'), more = document.getElementById('share-more'), n = document.getElementById('total_person');
+        function sync() { more.hidden = !on.checked; n.required = on.checked; }
+        on.addEventListener('change', sync); sync();
+      })();
+    </script>
+
     <label for="sort_order">{{ __('Position on the website (smaller number shows first)') }}</label>
     <input id="sort_order" name="sort_order" type="number" min="-1000" max="1000" step="1" value="{{ old('sort_order', $plan->sort_order ?? 0) }}">
   </div>

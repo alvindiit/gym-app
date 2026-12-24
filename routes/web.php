@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AdminClassController;
+use App\Http\Controllers\Admin\AdminMembershipController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminPlanController;
 use App\Http\Controllers\Admin\AdminScanController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BillplzController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ClassController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PasswordResetController;
@@ -30,10 +33,24 @@ Route::get('/lang/{locale}', function (Request $r, string $locale) {
 Route::get('/plans', [PlanController::class, 'index'])->name('plans');
 Route::post('/plans/{id}/select', [PlanController::class, 'select'])->whereNumber('id')->name('plans.select');
 
+// Classes: anyone can see the calendar; booking needs an account with a plan
+Route::get('/classes', [ClassController::class, 'index'])->name('classes');
+Route::get('/classes/login', [ClassController::class, 'login'])->name('classes.login');
+
 Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
 Route::post('/checkout/register', [CheckoutController::class, 'register'])->middleware('throttle:10,1')->name('checkout.register');
 
 // Billplz: the customer's browser coming back, and Billplz's server confirming (no login, no CSRF; both signed)
+//
+// return   = CUSTOMER. Their browser comes back after paying and sees the result.
+//            Only happens if all goes smoothly (no closed tab, no dead battery, no lost internet).
+//
+// callback = BILLPLZ. Billplz's server tells our server directly, in the background.
+//            Billplz ALWAYS sends it, because it cannot see our database and does not know if the return already
+//            updated it. It sends again only if we do not answer 200 OK. The reliable one.
+//
+// Both call settle(): the first to arrive updates the DB. The second sees payments.status = 'confirmed' and does nothing.
+// So WE prevent the double update, not Billplz.
 Route::get('/payments/billplz/return', [BillplzController::class, 'returned'])->name('payments.billplz.return');
 Route::post('/payments/billplz/callback', [BillplzController::class, 'callback'])->name('payments.billplz.callback');
 
@@ -53,6 +70,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders/{orderNo}/receipt/{paymentId}', [OrderController::class, 'viewReceipt'])->whereNumber('paymentId')->name('orders.receipt.view');
     Route::post('/orders/{orderNo}/pay', [BillplzController::class, 'start'])->middleware('throttle:10,1')->name('orders.pay');
     Route::post('/orders/{orderNo}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    Route::post('/classes/{slotId}/book', [ClassController::class, 'book'])->whereNumber('slotId')->middleware('throttle:20,1')->name('classes.book');
+    Route::post('/bookings/{bookingId}/cancel', [ClassController::class, 'cancel'])->whereNumber('bookingId')->middleware('throttle:20,1')->name('bookings.cancel');
 
     Route::get('/account', [AccountController::class, 'index'])->name('account');
     Route::get('/account/history', [AccountController::class, 'history'])->name('account.history');
@@ -89,4 +109,13 @@ Route::prefix('admin')->middleware(['auth', EnsureAdmin::class])->name('admin.')
     Route::post('/plans', [AdminPlanController::class, 'store'])->name('plans.store');
     Route::get('/plans/{id}/edit', [AdminPlanController::class, 'edit'])->whereNumber('id')->name('plans.edit');
     Route::post('/plans/{id}', [AdminPlanController::class, 'update'])->whereNumber('id')->name('plans.update');
+    Route::get('/classes', [AdminClassController::class, 'index'])->name('classes.index');
+    Route::get('/classes/new', [AdminClassController::class, 'create'])->name('classes.create');
+    Route::post('/classes', [AdminClassController::class, 'store'])->name('classes.store');
+    Route::get('/classes/slots/{id}', [AdminClassController::class, 'slot'])->whereNumber('id')->name('classes.slot');
+    Route::post('/classes/slots/{id}', [AdminClassController::class, 'updateSlot'])->whereNumber('id')->name('classes.slot.update');
+    Route::post('/classes/slots/{id}/cancel', [AdminClassController::class, 'cancelSlot'])->whereNumber('id')->name('classes.slot.cancel');
+    Route::get('/classes/{id}/edit', [AdminClassController::class, 'editClass'])->whereNumber('id')->name('classes.class.edit');
+    Route::post('/classes/{id}', [AdminClassController::class, 'updateClass'])->whereNumber('id')->name('classes.class.update');
+    Route::post('/memberships/{id}/adjust', [AdminMembershipController::class, 'adjust'])->whereNumber('id')->middleware('throttle:30,1')->name('memberships.adjust');
 });

@@ -242,6 +242,7 @@
   <nav class="nav">
     <a href="{{ route('home') }}">{{ __('Home') }}</a>
     <a href="{{ route('plans') }}">{{ __('Plans') }}</a>
+    <a href="{{ route('classes') }}">{{ __('Classes') }}</a>
     @auth
       @if(auth()->user()->role === 'admin') <a href="{{ route('admin.orders.index') }}">{{ __('Admin') }}</a> @endif
       <a href="{{ route('account') }}">{{ __('My account') }}</a>
