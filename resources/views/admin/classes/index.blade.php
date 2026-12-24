@@ -79,21 +79,21 @@
   .cal-wd { padding:6px 10px; font-size:13px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
   .cal-day { position:relative; min-height:128px; padding:8px; border:1px solid var(--line); border-radius:12px; background:var(--surface);
     display:flex; flex-direction:column; gap:5px; transition:border-color .2s; }
-  .cal-day:not(.past):hover { border-color:rgba(255,90,31,.6); }
+  .cal-day:not(.past):hover { border-color:rgba(255,31,122,.6); }
   .cal-day.out { opacity:.45; }
   .cal-day.past { background:#0f0f0f; }
-  .cal-day.today { border-color:var(--orange); box-shadow:inset 0 0 0 1px var(--orange); }
+  .cal-day.today { border-color:var(--pink); box-shadow:inset 0 0 0 1px var(--pink); }
   .cal-day-head { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center; }
   .cal-num { font:700 20px/1 var(--display); }
-  .cal-day.today .cal-num { color:var(--orange-hi); }
+  .cal-day.today .cal-num { color:var(--pink-hi); }
   .cal-add { width:26px; height:26px; display:grid; place-items:center; border-radius:50%; text-decoration:none; font-weight:700; color:var(--muted);
     border:1px solid #3b3b3b; opacity:0; transition:opacity .2s, color .2s, border-color .2s; }
   .cal-day:hover .cal-add, .cal-add:focus-visible { opacity:1; }
-  .cal-add:hover { color:#fff; border-color:var(--orange); }
+  .cal-add:hover { color:#fff; border-color:var(--pink); }
   .cal-fill { position:absolute; inset:0; z-index:1; border-radius:12px; }
   .cal-slot { position:relative; z-index:2; display:grid; grid-template-columns:auto 1fr auto; gap:6px; align-items:baseline; padding:5px 8px;
-    border-radius:8px; font-size:13px; line-height:1.25; text-decoration:none; color:#ffdcca; background:rgba(255,90,31,.14); border-left:3px solid var(--orange); }
-  .cal-slot:hover { background:rgba(255,90,31,.26); color:#fff; }
+    border-radius:8px; font-size:13px; line-height:1.25; text-decoration:none; color:#ffd3e6; background:rgba(255,31,122,.14); border-left:3px solid var(--pink); }
+  .cal-slot:hover { background:rgba(255,31,122,.26); color:#fff; }
   .cal-slot-time { font-weight:700; }
   .cal-slot-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cal-slot-seats { color:var(--muted); font-size:12px; }

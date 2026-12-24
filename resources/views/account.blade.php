@@ -73,7 +73,7 @@
   .orders-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
   .booking-row { display:grid; grid-template-columns:auto 1fr auto; gap:18px; align-items:center; margin-bottom:12px; padding:16px 20px; }
   .booking-row > div:last-child { display:flex; flex-direction:column; align-items:flex-end; gap:6px; text-align:right; }
-  .booking-date { width:64px; text-align:center; padding:8px 0; border-radius:12px; background:linear-gradient(150deg,var(--orange-hi),var(--orange)); color:#0a0a0a; }
+  .booking-date { width:64px; text-align:center; padding:8px 0; border-radius:12px; background:linear-gradient(150deg,var(--pink-hi),var(--pink)); color:#0a0a0a; }
   .booking-date b { display:block; font:800 30px/1 var(--display); }
   .booking-date span { font-size:13px; font-weight:700; text-transform:uppercase; }
   .booking-hint { font-size:13px; }

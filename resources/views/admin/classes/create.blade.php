@@ -79,7 +79,7 @@
 @push('styles')
 <style>
   select, input[type=time] { width:100%; padding:12px 14px; border:1px solid #333; border-radius:10px; font:inherit; color:var(--text); background:#0e0e0e; color-scheme:dark; }
-  select:focus, input[type=time]:focus { outline:none; border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,90,31,.25); }
+  select:focus, input[type=time]:focus { outline:none; border-color:var(--pink); box-shadow:0 0 0 3px rgba(255,31,122,.25); }
   .time-row { display:grid; grid-template-columns:1fr auto 1fr auto; gap:10px; align-items:center; margin-bottom:10px; }
   .time-row .time-del { padding:9px 13px; }
   .time-row:only-child .time-del { visibility:hidden; }

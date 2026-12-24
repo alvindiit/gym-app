@@ -135,10 +135,10 @@
     .pay-switch:has(input[value="billplz"]:checked) .panel-manual,
     .pay-switch:has(input[value="manual"]:checked) .panel-billplz { display:none; }
 
-    .pay-online { position:relative; overflow:hidden; border-color:rgba(255,90,31,.55); padding:28px; margin-bottom:18px;
-      background: radial-gradient(520px 260px at 100% 120%, rgba(255,90,31,.28), transparent 65%), var(--surface); }
+    .pay-online { position:relative; overflow:hidden; border-color:rgba(255,31,122,.55); padding:28px; margin-bottom:18px;
+      background: radial-gradient(520px 260px at 100% 120%, rgba(255,31,122,.28), transparent 65%), var(--surface); }
     .pay-amount { font:800 48px/1 var(--display); margin:0 0 16px; }
-    .pay-amount small { font-size:20px; font-weight:700; color:var(--orange-hi); margin-right:6px; }
+    .pay-amount small { font-size:20px; font-weight:700; color:var(--pink-hi); margin-right:6px; }
     .pay-btn { width:100%; max-width:360px; padding:16px 24px; font-size:18px; }
     .pay-note { margin:10px 0 0; font-size:14px; }
   </style>

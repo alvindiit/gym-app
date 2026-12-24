@@ -168,12 +168,12 @@
   .pending-card h2 .muted { font:500 16px var(--body); }
   .pending-row { display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center; padding:10px 12px; margin-bottom:8px;
     border:1px solid var(--line); border-radius:10px; color:inherit; text-decoration:none; transition:border-color .2s; }
-  .pending-row:hover { border-color:var(--orange); }
+  .pending-row:hover { border-color:var(--pink); }
   .pending-row.today { border-color:rgba(255,176,32,.55); background:rgba(255,176,32,.06); }
   .pending-row .badge { margin-left:6px; font-size:12px; padding:2px 9px; }
   .pending-date { width:52px; text-align:center; padding:6px 0; border-radius:10px; background:#1d1d1d; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted); }
   .pending-date b { display:block; font:800 24px/1 var(--display); color:var(--text); }
-  .pending-row.today .pending-date { background:linear-gradient(150deg,var(--orange-hi),var(--orange)); color:#0a0a0a; }
+  .pending-row.today .pending-date { background:linear-gradient(150deg,var(--pink-hi),var(--pink)); color:#0a0a0a; }
   .pending-row.today .pending-date b { color:#0a0a0a; }
   .pending-go { color:var(--muted); }
   /* inside the session card, under "Use 1 session", split off by a thin line */
@@ -181,6 +181,6 @@
   .adjust-card summary { cursor:pointer; font-weight:600; text-align:center; color:var(--muted); }
   .adjust-card summary:hover, .adjust-card[open] summary { color:var(--text); }
   .adjust-card[open] summary { margin-bottom:6px; }
-  .adjust-preview { margin:14px 0 12px; text-align:center; font-weight:600; color:#ffdcca; }
+  .adjust-preview { margin:14px 0 12px; text-align:center; font-weight:600; color:#ffd3e6; }
 </style>
 @endpush

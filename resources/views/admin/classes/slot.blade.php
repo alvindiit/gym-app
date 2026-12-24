@@ -86,11 +86,11 @@
 @push('styles')
 <style>
   input[type=time] { width:100%; padding:12px 14px; border:1px solid #333; border-radius:10px; font:inherit; color:var(--text); background:#0e0e0e; color-scheme:dark; }
-  input[type=time]:focus { outline:none; border-color:var(--orange); box-shadow:0 0 0 3px rgba(255,90,31,.25); }
+  input[type=time]:focus { outline:none; border-color:var(--pink); box-shadow:0 0 0 3px rgba(255,31,122,.25); }
   .time-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .seat-big { display:flex; align-items:baseline; gap:10px; }
-  .seat-num { font:800 64px/1 var(--display); color:var(--orange-hi); }
+  .seat-num { font:800 64px/1 var(--display); color:var(--pink-hi); }
   .seat-bar { height:10px; margin-top:12px; border-radius:999px; background:#262626; overflow:hidden; }
-  .seat-bar span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--orange-lo),var(--orange-hi)); }
+  .seat-bar span { display:block; height:100%; border-radius:999px; background:linear-gradient(90deg,var(--pink-lo),var(--pink-hi)); }
 </style>
 @endpush

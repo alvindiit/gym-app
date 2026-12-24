@@ -10,17 +10,17 @@
   /* perspective = the "camera": words start close to your eyes and fly into the screen */
   .spell { position:fixed; inset:0; z-index:1100; pointer-events:none; overflow:hidden; perspective:1000px; perspective-origin:50% 45%; }
   .spell-dim { position:absolute; inset:0; opacity:0;
-    background:radial-gradient(circle at var(--sx,50%) var(--sy,0%), rgba(255,90,31,.28), rgba(10,10,10,.94) 55%); }
-  .spell-dim.solid { opacity:1; background:radial-gradient(circle at 50% 0%, rgba(255,90,31,.22), rgba(10,10,10,.97) 60%); }
+    background:radial-gradient(circle at var(--sx,50%) var(--sy,0%), rgba(255,31,122,.28), rgba(10,10,10,.94) 55%); }
+  .spell-dim.solid { opacity:1; background:radial-gradient(circle at 50% 0%, rgba(255,31,122,.22), rgba(10,10,10,.97) 60%); }
   .spell-word { position:absolute; top:0; left:0; white-space:nowrap; will-change:transform, opacity;
-    font:800 32px/1 var(--display); text-transform:uppercase; letter-spacing:.01em; text-shadow:0 0 18px rgba(255,90,31,.55); }
-  .spell-word.o { color:var(--orange); }
+    font:800 32px/1 var(--display); text-transform:uppercase; letter-spacing:.01em; text-shadow:0 0 18px rgba(255,31,122,.55); }
+  .spell-word.o { color:var(--pink); }
   .spell-word.w { color:#fff; }
   .spell-word.s { color:transparent; -webkit-text-stroke:1.5px rgba(255,255,255,.75); text-shadow:none; }
   .spell-ring { position:absolute; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%;
-    border:3px solid var(--orange-hi); box-shadow:0 0 30px rgba(255,90,31,.85), inset 0 0 22px rgba(255,90,31,.6); }
-  .spell-hit { position:absolute; width:70px; height:70px; border-radius:50%; border:2px solid var(--orange-hi); box-shadow:0 0 22px rgba(255,90,31,.7); }
-  .spell-spark { position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 12px 3px var(--orange); }
+    border:3px solid var(--pink-hi); box-shadow:0 0 30px rgba(255,31,122,.85), inset 0 0 22px rgba(255,31,122,.6); }
+  .spell-hit { position:absolute; width:70px; height:70px; border-radius:50%; border:2px solid var(--pink-hi); box-shadow:0 0 22px rgba(255,31,122,.7); }
+  .spell-spark { position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%; background:#fff; box-shadow:0 0 12px 3px var(--pink); }
 </style>
 <script>
 (function () {

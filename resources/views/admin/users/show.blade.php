@@ -242,7 +242,7 @@
   .cu-stats { display:flex; gap:10px; flex-wrap:wrap; }
   .cu-stat { min-width:118px; padding:12px 16px; border:1px solid var(--line); border-radius:12px; background:#0f0f0f; text-decoration:none; color:var(--muted);
     display:flex; flex-direction:column; gap:2px; transition:border-color .2s; }
-  .cu-stat:hover { border-color:var(--orange); color:var(--muted); }
+  .cu-stat:hover { border-color:var(--pink); color:var(--muted); }
   .cu-stat b { font:800 34px/1 var(--display); color:var(--text); }
   .cu-stat span { font-size:13px; }
   .cu-stat.hot { border-color:rgba(255,176,32,.6); background:rgba(255,176,32,.08); }
@@ -259,7 +259,7 @@
   .cu-todo p { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0; }
   .cu-mini { display:flex; flex-direction:column; gap:2px; padding:10px 14px; margin-bottom:8px; border-radius:10px; border:1px solid var(--line);
     color:inherit; text-decoration:none; transition:border-color .2s; }
-  .cu-mini:hover { border-color:var(--orange); }
+  .cu-mini:hover { border-color:var(--pink); }
   .cu-plan { display:flex; justify-content:space-between; align-items:center; gap:18px; margin-bottom:14px; max-width:760px; }
   .cu-plan.off { opacity:.6; }
   .cu-plan-name { font-size:19px; }

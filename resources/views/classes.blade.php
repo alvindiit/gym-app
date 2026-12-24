@@ -164,7 +164,7 @@
   .c-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .c-nav h2 { margin:0; font-size:34px; text-transform:uppercase; }
   .c-arrow { width:44px; height:44px; display:grid; place-items:center; border-radius:50%; border:1px solid #3b3b3b; color:var(--text); text-decoration:none; font-size:20px; transition:border-color .2s, background .2s; }
-  .c-arrow:hover { border-color:var(--orange); background:rgba(255,90,31,.12); color:#fff; }
+  .c-arrow:hover { border-color:var(--pink); background:rgba(255,31,122,.12); color:#fff; }
   .c-arrow.off { opacity:.25; }
   .c-cal { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; }
   .c-wd { text-align:center; font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:4px 0 8px; }
@@ -173,10 +173,10 @@
   .c-day.past { opacity:.45; }
   .c-day.today { box-shadow:inset 0 0 0 1px #555; color:var(--text); }
   a.c-day { color:var(--text); background:#1a1a1a; border:1px solid var(--line); transition:border-color .2s, background .2s, transform .35s cubic-bezier(.34,1.56,.64,1); }
-  a.c-day:hover { border-color:var(--orange); transform:translateY(-2px); color:#fff; }
+  a.c-day:hover { border-color:var(--pink); transform:translateY(-2px); color:#fff; }
   a.c-day.over { color:#7a7a76; background:#141414; }
-  a.c-day.on { background:linear-gradient(135deg,var(--orange-hi),var(--orange)); border-color:var(--orange); color:#0a0a0a; box-shadow:0 10px 28px rgba(255,90,31,.35); }
-  .c-dot { position:absolute; bottom:12%; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--orange); }
+  a.c-day.on { background:linear-gradient(135deg,var(--pink-hi),var(--pink)); border-color:var(--pink); color:#0a0a0a; box-shadow:0 10px 28px rgba(255,31,122,.35); }
+  .c-dot { position:absolute; bottom:12%; left:50%; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--pink); }
   a.c-day.full .c-dot, .c-dot.full { background:var(--warn); }
   a.c-day.over .c-dot { background:#555; }
   a.c-day.mine .c-dot, .c-dot.mine { background:var(--ok); }
@@ -184,7 +184,7 @@
   .c-key { display:flex; gap:18px; flex-wrap:wrap; margin-top:16px; font-size:14px; color:var(--muted); }
   .c-key span { display:flex; align-items:center; gap:8px; }
   .c-key .c-dot { position:static; margin:0; }
-  .c-dot.has { background:var(--orange); }
+  .c-dot.has { background:var(--pink); }
 
   .c-panel h2 { margin:4px 0 14px; font-size:30px; }
   .js .c-panel { display:none; }
@@ -193,12 +193,12 @@
   .js .c-panel + .c-panel { margin-top:0; }
   @keyframes cIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
   .c-slot { margin-bottom:14px; transition:border-color .25s; }
-  .c-slot:hover { border-color:rgba(255,90,31,.55); }
+  .c-slot:hover { border-color:rgba(255,31,122,.55); }
   .c-slot.mine { border-color:rgba(74,222,128,.45); background:linear-gradient(180deg,rgba(74,222,128,.06),transparent 70%), var(--surface); }
   .c-slot.over { opacity:.55; }
   .c-slot-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
   .c-time { font:800 34px/1 var(--display); }
-  .c-time small { font-size:16px; margin-left:3px; color:var(--orange-hi); }
+  .c-time small { font-size:16px; margin-left:3px; color:var(--pink-hi); }
   .c-time .muted { font:500 15px/1 var(--body); }
   .c-name { margin-top:6px; font-weight:600; font-size:18px; }
   .c-desc { margin:8px 0 0; }
@@ -213,9 +213,9 @@
   .c-step { display:flex; align-items:center; gap:10px; }
   .c-step input { width:76px; text-align:center; font:700 22px/1 var(--display); padding:10px 6px; }
   .c-step-btn { width:46px; height:46px; border-radius:50%; border:1px solid #3b3b3b; background:#151515; color:var(--text); font:600 22px/1 var(--body); cursor:pointer; transition:border-color .2s; }
-  .c-step-btn:hover:not(:disabled) { border-color:var(--orange); }
+  .c-step-btn:hover:not(:disabled) { border-color:var(--pink); }
   .c-step-btn:disabled { opacity:.3; cursor:default; }
-  .c-cost { margin:16px 0 12px; font-weight:600; color:#ffdcca; }
+  .c-cost { margin:16px 0 12px; font-weight:600; color:#ffd3e6; }
   .c-note { margin:10px 0 0; font-size:14px; }
   .c-empty { text-align:center; padding:40px 24px; }
   .c-empty h2 { margin-top:0; }
