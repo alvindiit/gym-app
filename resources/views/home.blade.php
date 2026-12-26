@@ -271,7 +271,7 @@
   <h2 data-split>{!! __('Book in <em>3 easy steps</em>') !!}</h2>
   <div class="fan-grid steps" data-fan>
     <div class="fan-item"><div class="fan-inner step"><h3>{{ __('Pick a plan') }}</h3><p>{{ __('Choose the pass that suits you and create your account in a minute.') }}</p></div></div>
-    <div class="fan-item"><div class="fan-inner step"><h3>{{ __('Pay and upload') }}</h3><p>{{ __('Transfer by bank or scan the DuitNow QR, then upload your receipt.') }}</p></div></div>
+    <div class="fan-item"><div class="fan-inner step"><h3>{{ __('Pay online or upload') }}</h3><p>{{ __('Pay online by FPX through Billplz, or transfer by bank or DuitNow QR and upload your receipt.') }}</p></div></div>
     <div class="fan-item"><div class="fan-inner step"><h3>{{ __('Start training') }}</h3><p>{{ __('Once the gym confirms your payment, your sessions are ready in My account.') }}</p></div></div>
   </div>
 </section>
@@ -311,7 +311,7 @@
   <p class="eyebrow" data-rise>{{ __('FAQ') }}</p>
   <h2 data-split>{!! __('Questions? <em>Answered</em>') !!}</h2>
   <div class="faq">
-    <details data-rise><summary>{{ __('How do I pay?') }}</summary><p>{{ __('By bank transfer or DuitNow QR. After you place an order, you will see the payment details. Transfer, then upload your receipt on the order page.') }}</p></details>
+    <details data-rise><summary>{{ __('How do I pay?') }}</summary><p>{{ __('Two ways. Pay online by FPX through Billplz and your plan is activated straight away. Or transfer by bank or DuitNow QR, then upload your receipt on the order page and we activate your plan after checking it.') }}</p></details>
     <details data-rise><summary>{{ __('When does my plan start?') }}</summary><p>{{ __('As soon as the gym checks your receipt and confirms the payment. You will see your sessions in My account.') }}</p></details>
     <details data-rise><summary>{{ __('How long do I have to pay after ordering?') }}</summary><p>{{ __('Orders wait for payment for :hours hours. After that the order expires and you can simply choose the plan again.', ['hours' => config('gym.order_expiry_hours')]) }}</p></details>
     <details data-rise><summary>{{ __('My receipt was rejected. What now?') }}</summary><p>{{ __('Open the order from My account, read the reason, and upload a new receipt. You can also cancel the order.') }}</p></details>

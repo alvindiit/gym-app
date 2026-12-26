@@ -61,6 +61,10 @@
   .nav a:hover, .nav button:hover { color:#fff; }
   .nav a.cta { background:linear-gradient(135deg,var(--pink-hi),var(--pink)); color:#0a0a0a; font-weight:600; padding:10px 20px; border-radius:999px; }
   .nav a.cta:hover { color:#0a0a0a; filter:brightness(1.08); }
+  /* the page you are on: pink, with a short pink line under it */
+  .nav > a.on:not(.cta) { position:relative; color:var(--pink); font-weight:600; }
+  .nav > a.on:not(.cta)::after { content:""; position:absolute; left:0; right:0; bottom:-8px; height:2px; border-radius:2px; background:var(--pink); }
+  .nav a.cta.on { box-shadow:0 0 0 2px var(--black), 0 0 0 4px var(--pink); }
   .nav .lang { display:flex; gap:6px; align-items:center; font-size:14px; }
   .nav .lang a.on { color:#fff; font-weight:600; }
 
@@ -241,15 +245,17 @@
 <header class="site-header"><div class="bar">
   <a class="brand" href="{{ route('home') }}">{{ config('gym.name') }}</a>
   <nav class="nav">
-    <a href="{{ route('home') }}">{{ __('Home') }}</a>
-    <a href="{{ route('plans') }}">{{ __('Plans') }}</a>
-    <a href="{{ route('classes') }}">{{ __('Classes') }}</a>
+    {{-- the page you are on is shown in pink; each link also covers the pages that belong to it --}}
+    @php $navOn = fn (...$routes) => request()->routeIs(...$routes) ? 'on' : ''; @endphp
+    <a href="{{ route('home') }}" class="{{ $navOn('home') }}">{{ __('Home') }}</a>
+    <a href="{{ route('plans') }}" class="{{ $navOn('plans', 'checkout') }}">{{ __('Plans') }}</a>
+    <a href="{{ route('classes') }}" class="{{ $navOn('classes', 'classes.*') }}">{{ __('Classes') }}</a>
     @auth
-      @if(auth()->user()->role === 'admin') <a href="{{ route('admin.orders.index') }}">{{ __('Admin') }}</a> @endif
-      <a href="{{ route('account') }}">{{ __('My account') }}</a>
+      @if(auth()->user()->role === 'admin') <a href="{{ route('admin.orders.index') }}" class="{{ $navOn('admin.*') }}">{{ __('Admin') }}</a> @endif
+      <a href="{{ route('account') }}" class="{{ $navOn('account', 'account.*', 'profile.*', 'orders.*', 'verify.*') }}">{{ __('My account') }}</a>
       <form class="inline" method="post" action="{{ route('logout') }}">@csrf <button type="submit">{{ __('Log out') }}</button></form>
     @else
-      <a class="cta" href="{{ route('login') }}">{{ __('Log in') }}</a>
+      <a class="cta {{ $navOn('login', 'password.*') }}" href="{{ route('login') }}">{{ __('Log in') }}</a>
     @endauth
     <span class="lang">
       @foreach(\App\Http\Middleware\SetLocale::LOCALES as $code => $label)

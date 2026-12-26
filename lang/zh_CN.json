@@ -169,8 +169,6 @@
     "Book in <em>3 easy steps</em>": "<em>3 个简单步骤</em>即可预订",
     "Pick a plan": "选择配套",
     "Choose the pass that suits you and create your account in a minute.": "选择适合您的配套，一分钟内创建账户。",
-    "Pay and upload": "付款并上传",
-    "Transfer by bank or scan the DuitNow QR, then upload your receipt.": "通过银行转账或扫描 DuitNow QR 付款，然后上传收据。",
     "Start training": "开始训练",
     "Once the gym confirms your payment, your sessions are ready in My account.": "健身房确认付款后，您的课程就会出现在“我的账户”中。",
     "Flexible plans <em>for every goal</em>": "<em>适合各种目标</em>的灵活配套",
@@ -182,7 +180,6 @@
     "FAQ": "常见问题",
     "Questions? <em>Answered</em>": "有疑问？<em>这里解答</em>",
     "How do I pay?": "如何付款？",
-    "By bank transfer or DuitNow QR. After you place an order, you will see the payment details. Transfer, then upload your receipt on the order page.": "通过银行转账或 DuitNow QR。下单后您会看到付款资料。转账后，请在订单页面上传收据。",
     "When does my plan start?": "我的配套什么时候开始？",
     "As soon as the gym checks your receipt and confirms the payment. You will see your sessions in My account.": "健身房核对您的收据并确认付款后即开始。您可以在“我的账户”中查看您的课程。",
     "How long do I have to pay after ordering?": "下单后有多长时间付款？",
@@ -624,5 +621,8 @@
     "Account": "账户",
     "Pending classes": "待上课程",
     "No pending classes.": "没有待上的课程。",
-    "this plan": "此配套"
+    "this plan": "此配套",
+    "Pay online or upload": "在线付款或上传收据",
+    "Pay online by FPX through Billplz, or transfer by bank or DuitNow QR and upload your receipt.": "通过 Billplz 使用 FPX 在线付款，或通过银行转账 / DuitNow QR 付款后上传收据。",
+    "Two ways. Pay online by FPX through Billplz and your plan is activated straight away. Or transfer by bank or DuitNow QR, then upload your receipt on the order page and we activate your plan after checking it.": "两种方式。通过 Billplz 使用 FPX 在线付款，配套会立即启用。或者通过银行转账 / DuitNow QR 付款，然后在订单页面上传收据，我们核对后会启用您的配套。"
 }
